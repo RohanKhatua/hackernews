@@ -1,9 +1,9 @@
 /**
  * Cloudflare Worker cron scheduler for the Next.js app.
  *
- * Instead of Vercel Cron, Cloudflare triggers the app's authenticated ingest
- * endpoint on a schedule. This keeps scheduling off the Vercel plan and lets
- * any deployment (Vercel, Fly, a VPS) share the same cron.
+ * Cloudflare triggers the app's authenticated cron endpoints on a schedule.
+ * This keeps scheduling on Cloudflare and lets any deployment (Fly, a VPS)
+ * share the same cron.
  *
  * Ingestion is split into one source+category chunk per invocation: the worker
  * asks the app for its ingest plan, then calls each chunk sequentially. That
@@ -26,7 +26,7 @@ const JOBS = {
   "30 2 * * 1": "/api/send-recommended",
 };
 // Note: send-newsletter runs daily at 01:30 UTC and send-recommended weekly
-// (Mondays 02:30 UTC) — same schedules vercel.json used to carry.
+// (Mondays 02:30 UTC) — the same schedules previously configured on Vercel.
 
 function appUrl(env) {
   const base = env.APP_URL && env.APP_URL.replace(/\/$/, "");
