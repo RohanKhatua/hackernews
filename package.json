@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "worker:deploy": "bunx wrangler deploy --config cloudflare/wrangler.toml",
     "worker:dev": "bunx wrangler dev --config cloudflare/wrangler.toml",
+    "metrics": "bun scripts/metrics.ts",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
