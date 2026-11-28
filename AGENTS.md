@@ -17,9 +17,10 @@
 
 - Copy `.env.example` to `.env` for local setup. Database/auth/email integrations require `DATABASE_URL`, `NEXTAUTH_SECRET`, `RESEND_API_KEY`, `FROM_EMAIL`, and `NEXT_PUBLIC_APP_URL`; cron/API/webhook authentication uses `CRON_SECRET`, `NEWSLETTER_API_KEY`, `UNSUBSCRIBE_SECRET`, and `RESEND_WEBHOOK_SECRET`.
 - The first admin is created once through `/setup` (`/api/admin/setup` rejects setup after an admin exists). Admin and newsletter routes rely on NextAuth and the shared Prisma database.
-- Vercel cron invokes `/api/send-newsletter` daily and `/api/send-recommended` weekly; preserve their authorization checks when changing these routes. Email delivery is abstracted in `lib/email/provider.ts` and currently defaults to Resend.
+- The Cloudflare cron worker (`cloudflare/worker.js`) invokes `/api/cron/ingest` every 30 minutes plus `/api/send-newsletter` daily and `/api/send-recommended` weekly; preserve their authorization checks when changing these routes. Email delivery is abstracted in `lib/email/provider.ts` and currently defaults to Resend.
 
 ## Change constraints
 
 - Keep shadcn components under `components/ui/` and use the aliases configured in `components.json` (`@/components`, `@/lib`, `@/hooks`).
-- Do not commit or push changes, and do not run git commands; leave version control to the repository owner.
+- Always raise a pull request for changes: create a descriptive branch, commit only the files you changed, push the branch, and open a PR with `gh pr create` (include a summary and the verification you ran). Never push directly to `main`.
+- Never commit secrets or local/generated artifacts: `.env`, `.dev.vars`, `.next/`, `.open-next/`, `.wrangler/`, or local dashboards such as `metrics-dashboard.html`.

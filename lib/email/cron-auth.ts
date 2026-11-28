@@ -1,6 +1,6 @@
 /**
- * Header-based authentication for newsletter send endpoints (Vercel Cron
- * bearer secret or API key). The logged-in admin check stays in the route
+ * Header-based authentication for newsletter send endpoints (cron bearer
+ * secret or API key). The logged-in admin check stays in the route
  * handlers since it needs the session.
  */
 export function validateCronSecret(headersList: Headers): boolean {

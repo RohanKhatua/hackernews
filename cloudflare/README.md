@@ -1,7 +1,6 @@
 # Cloudflare cron worker
 
-Schedules the app's ingestion endpoint with a Cloudflare Worker Cron Trigger
-instead of Vercel Cron.
+Schedules the app's cron jobs with a Cloudflare Worker Cron Trigger.
 
 ## One-time setup
 
@@ -42,6 +41,5 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
 
 Jobs are keyed by cron expression in `worker.js` (`JOBS`) and must also appear
 in `wrangler.toml`'s `crons` array. The default schedule runs ingestion every
-30 minutes. To move the newsletter jobs (`/api/send-newsletter`,
-`/api/send-recommended`) off Vercel, uncomment the entries in both files and
-remove them from `vercel.json` so each job runs in exactly one place.
+30 minutes, the newsletter daily at 01:30 UTC, and the recommended digest
+weekly (Mondays 02:30 UTC). Keep both files in sync when adding or moving a job.

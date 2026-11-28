@@ -37,12 +37,12 @@ Hacker News - But Better is a redesigned version of the popular tech news aggreg
 ### Infrastructure
 
 - **Bun**: JavaScript runtime and package manager
-- **Vercel**: Deployment platform (recommended)
+- **Cloudflare Workers**: Deployment platform (OpenNext adapter)
 
 ### Email
 
 - **Resend**: For sending newsletters and notifications (via a provider abstraction in `lib/email/provider.ts`)
-- **Vercel Cron**: Schedules the daily Top 5 (`/api/send-newsletter`) and the weekly Recommended digest (`/api/send-recommended`, Mondays)
+- **Cloudflare Cron**: Schedules ingestion every 30 minutes and the daily Top 5 (`/api/send-newsletter`) and weekly Recommended digest (`/api/send-recommended`, Mondays) via `cloudflare/worker.js`
 - **Double opt-in**: New subscribers confirm via email before receiving the newsletter
 - **Webhooks**: Delivery/bounce/complaint events handled at `/api/webhooks/resend`
 
