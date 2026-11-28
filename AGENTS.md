@@ -22,4 +22,5 @@
 ## Change constraints
 
 - Keep shadcn components under `components/ui/` and use the aliases configured in `components.json` (`@/components`, `@/lib`, `@/hooks`).
-- Do not commit or push changes, and do not run git commands; leave version control to the repository owner.
+- Always raise a pull request for changes: create a descriptive branch, commit only the files you changed, push the branch, and open a PR with `gh pr create` (include a summary and the verification you ran). Never push directly to `main`.
+- Never commit secrets or local/generated artifacts: `.env`, `.dev.vars`, `.next/`, `.open-next/`, `.wrangler/`, or local dashboards such as `metrics-dashboard.html`.
