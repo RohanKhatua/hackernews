@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateApiKey, validateCronSecret } from "@/lib/email/cron-auth";
 import { runIngestion } from "@/lib/ingest";
-import { getProviderIds } from "@/lib/sources/registry";
+import { getProviderIds, providers } from "@/lib/sources/registry";
 import type { NewsCategory } from "@/lib/sources/types";
 
 /**
@@ -11,9 +11,13 @@ import type { NewsCategory } from "@/lib/sources/types";
  * `x-api-key` header.
  *
  * Optional query params:
+ *   ?plan=1                       list {sourceId, category} chunks (GET only)
  *   ?source=hackernews,lobsters   limit to specific providers
  *   ?category=top,new             limit to specific categories
  *   ?limit=30                     items per category (default 30)
+ *
+ * The cron worker fetches the plan and calls one source+category at a time so
+ * each invocation keeps its subrequests and runtime small.
  */
 
 export const maxDuration = 60;
@@ -81,5 +85,21 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const headers = request.headers;
+  if (!validateCronSecret(headers) && !validateApiKey(headers)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  if (searchParams.get("plan") === "1") {
+    const jobs = providers.flatMap((provider) =>
+      provider.categories.map((category) => ({
+        sourceId: provider.id,
+        category,
+      })),
+    );
+    return NextResponse.json({ jobs, count: jobs.length });
+  }
+
   return handle(request);
 }
