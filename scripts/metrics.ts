@@ -16,7 +16,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../app/generated/prisma-node/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const DEFAULT_ACCOUNT_ID = "e7143da01d9db431a0472428bc040bbc";

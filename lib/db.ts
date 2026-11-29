@@ -1,8 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@/app/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cache } from "react";
-import type { Subscriber } from "@prisma/client";
+import type { Subscriber } from "@/app/generated/prisma/client";
 import crypto from "crypto";
 
 export type AddSubscriberResult =

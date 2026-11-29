@@ -1,4 +1,4 @@
-import type { Article, ArticleKeyword, Keyword } from "@prisma/client";
+import type { Article, ArticleKeyword, Keyword } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { addExcerpts } from "@/lib/excerpts";
 import { fetchStories, fetchStoryIds } from "@/lib/hn";

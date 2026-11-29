@@ -2,13 +2,25 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+  // Rust-free client whose Wasm query compiler is imported as a static Wasm
+  // module. Cloudflare Workers block dynamic Wasm compilation, so the app must
+  // use this target (Next.js must run with Turbopack, which OpenNext patches
+  // for the Worker build).
+  runtime  = "cloudflare"
+}
+
+// Node-only client for scripts that run outside Next.js/Workers (e.g.
+// `bun run metrics`): the "cloudflare" runtime above cannot load its Wasm
+// compiler under Bun, while this default target compiles it in-process.
+generator clientNode {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma-node"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model Subscriber {
