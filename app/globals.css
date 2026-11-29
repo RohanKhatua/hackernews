@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../tailwind.config.ts";
 
 @layer base {
 	:root {
@@ -141,7 +140,7 @@
 	/* Improved code formatting */
 	code,
 	pre {
-		@apply font-mono text-sm md:text-base bg-accent bg-opacity-70 rounded px-1;
+		@apply font-mono text-sm md:text-base bg-accent/70 rounded px-1;
 	}
 
 	pre {
