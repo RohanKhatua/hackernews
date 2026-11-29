@@ -43,6 +43,8 @@ Jobs are keyed by cron expression in `worker.js` (`JOBS`) and must also appear
 in `wrangler.toml`'s `crons` array. The default schedule runs ingestion every
 30 minutes, the newsletter daily at 01:30 UTC, and the recommended digest
 weekly (Mondays 02:30 UTC). Keep both files in sync when adding or moving a job.
+Cloudflare numbers weekdays `1 = Sunday` through `7 = Saturday`, so use `MON`
+(or `2`) for Monday.
 
 Ingestion is chunked: the worker asks `GET /api/cron/ingest?plan=1` for the
 list of `{sourceId, category}` pairs, then calls `POST

@@ -2,8 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import {
-  fetchStories,
-  fetchStoryIds,
+  articleToStory,
   getStoryDomain,
   type HackerNewsStory,
 } from "@/lib/hn";
@@ -58,6 +57,43 @@ const SIGNAL_WEIGHTS = {
 
 /** A profile with fewer distinct stories than this is treated as cold start. */
 const COLD_START_MIN_STORIES = 5;
+
+/**
+ * Recommendation candidates come from the ingested Article table instead of a
+ * live HN scan. On the Workers free plan a live scan of 300+ items per
+ * subscriber blows the 50-subrequest budget, and the database is refreshed
+ * every 30 minutes anyway.
+ */
+const RECOMMENDATION_WINDOW_DAYS = 7;
+const CANDIDATE_LIMIT = 500;
+
+const ARTICLE_STORY_SELECT = {
+  externalId: true,
+  title: true,
+  url: true,
+  text: true,
+  excerpt: true,
+  author: true,
+  score: true,
+  commentCount: true,
+  publishedAt: true,
+} as const;
+
+async function fetchCandidateStories(): Promise<HackerNewsStory[]> {
+  const since = new Date(
+    Date.now() - RECOMMENDATION_WINDOW_DAYS * 86_400_000,
+  );
+  const rows = await prisma.article.findMany({
+    where: { sourceId: "hackernews", publishedAt: { gte: since } },
+    orderBy: [{ score: "desc" }, { publishedAt: "desc" }],
+    take: CANDIDATE_LIMIT,
+    select: ARTICLE_STORY_SELECT,
+  });
+
+  return rows
+    .map(articleToStory)
+    .filter((story): story is HackerNewsStory => story !== null);
+}
 
 function tokenize(title: string) {
   return title
@@ -290,23 +326,7 @@ export async function getRecommendedStories({
 }): Promise<{ stories: RecommendedStory[]; coldStart: boolean }> {
   const profile = await buildProfile({ readerId, subscriberId });
   const coldStart = profile.distinctStoryCount < COLD_START_MIN_STORIES;
-  const [topIds, bestIds, newIds, showIds, askIds] = await Promise.all([
-    fetchStoryIds("top"),
-    fetchStoryIds("best"),
-    fetchStoryIds("new"),
-    fetchStoryIds("show"),
-    fetchStoryIds("ask"),
-  ]);
-  const candidateIds = Array.from(
-    new Set([
-      ...topIds.slice(0, 80),
-      ...bestIds.slice(0, 80),
-      ...newIds.slice(0, 80),
-      ...showIds.slice(0, 40),
-      ...askIds.slice(0, 40),
-    ]),
-  );
-  const stories = await fetchStories(candidateIds);
+  const stories = await fetchCandidateStories();
 
   const ranked = stories
     .filter((story) => !profile.dismissedStoryIds.has(story.id))
@@ -325,8 +345,7 @@ export async function getRecommendedStoriesForEmail(email: string, limit = 5) {
   const subscriber = await prisma.subscriber.findUnique({ where: { email } });
 
   if (!subscriber) {
-    const ids = await fetchStoryIds("top");
-    const stories = await fetchStories(ids.slice(0, limit));
+    const stories = (await fetchCandidateStories()).slice(0, limit);
     return stories.map((story) => ({
       ...story,
       recommendationScore: story.score ?? 0,
