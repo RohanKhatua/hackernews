@@ -1,5 +1,9 @@
 # Hacker News - But Better
 
+[![CI](https://github.com/RohanKhatua/hackernews/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RohanKhatua/hackernews/actions/workflows/ci.yml)
+[![Deploy](https://github.com/RohanKhatua/hackernews/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/RohanKhatua/hackernews/actions/workflows/deploy.yml)
+[![CodeQL](https://github.com/RohanKhatua/hackernews/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RohanKhatua/hackernews/actions/workflows/codeql.yml)
+
 A modern, visually appealing Hacker News clone built with Next.js, Prisma, and shadcn/ui components.
 
 ## About
