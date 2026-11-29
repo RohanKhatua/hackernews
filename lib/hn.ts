@@ -13,6 +13,40 @@ export interface HackerNewsStory {
   excerpt?: string;
 }
 
+/** The subset of an ingested Article row needed to render an HN story. */
+export interface ArticleStoryRow {
+  externalId: string;
+  title: string;
+  url: string | null;
+  text: string | null;
+  excerpt: string | null;
+  author: string | null;
+  score: number | null;
+  commentCount: number | null;
+  publishedAt: Date;
+}
+
+/**
+ * Converts an ingested Article row into the story shape used by the feed and
+ * emails. Returns null for sources whose external ids are not HN item ids.
+ */
+export function articleToStory(row: ArticleStoryRow): HackerNewsStory | null {
+  const id = Number(row.externalId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+
+  return {
+    id,
+    title: row.title,
+    url: row.url ?? undefined,
+    text: row.text ?? undefined,
+    excerpt: row.excerpt ?? undefined,
+    by: row.author ?? undefined,
+    score: row.score ?? undefined,
+    descendants: row.commentCount ?? undefined,
+    time: Math.floor(row.publishedAt.getTime() / 1000),
+  };
+}
+
 const HN_BASE_URL = "https://hacker-news.firebaseio.com/v0";
 
 /** Max simultaneous item fetches; unbounded parallelism can exhaust file descriptors (EMFILE). */

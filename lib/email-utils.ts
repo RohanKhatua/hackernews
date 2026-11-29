@@ -5,7 +5,6 @@ import NewsletterEmail, { type NewsletterStory } from "@/react-emails/emails/New
 import ConfirmSubscriptionEmail from "@/react-emails/emails/ConfirmSubscriptionEmail";
 import { getAllActiveSubscribers, getSubscriberByEmail } from "./db";
 import { getRecommendedStoriesForEmail } from "@/lib/recommendations";
-import { addExcerpts } from "@/lib/excerpts";
 import { fetchTopStories } from "@/lib/server-utils";
 import {
   createTrackingToken,
@@ -365,7 +364,7 @@ export async function sendTop5Email(recipient?: string) {
     }
 
     // Excerpts depend only on the stories — fetch them once, not per subscriber.
-    const enriched = toEmailStories(await addExcerpts(stories));
+    const enriched = toEmailStories(stories);
 
     if (recipient) {
       const subscriber = await getSubscriberByEmail(recipient);
@@ -408,7 +407,7 @@ export async function sendRecommendedEmail(recipient?: string) {
       const stories = await getRecommendedStoriesForEmail(recipient, 5);
       const subscriber = await getSubscriberByEmail(recipient);
       const html = await renderRecommendedHtml(
-        toEmailStories(await addExcerpts(stories)),
+        toEmailStories(stories),
         subscriber ? createTrackingToken(subscriber.id) : null,
       );
       return await sendTestEmail(recipient, subject, html, "recommended");
@@ -429,7 +428,7 @@ export async function sendRecommendedEmail(recipient?: string) {
           subscriber.email,
           5,
         );
-        const enriched = toEmailStories(await addExcerpts(stories));
+        const enriched = toEmailStories(stories);
         return renderRecommendedHtml(enriched, createTrackingToken(subscriber.id));
       },
     });

@@ -4,8 +4,9 @@ import { getAdminUser } from "@/lib/auth-utils";
 import { isNewsletterSendAuthorized } from "@/lib/email/cron-auth";
 import { headers } from "next/headers";
 
-// Weekly recommended email. Triggered by Vercel Cron (see vercel.json) and by
-// admins; the daily Top 5 lives at /api/send-newsletter.
+// Weekly recommended email. Triggered by the Cloudflare cron worker
+// (cloudflare/worker.js) and by admins; the daily Top 5 lives at
+// /api/send-newsletter.
 export async function GET() {
   try {
     const headersList = await headers();

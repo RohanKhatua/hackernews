@@ -1,41 +1,76 @@
 "use server";
 
-import { fetchStories, fetchStoryIds } from "@/lib/hn";
+import { prisma } from "@/lib/db";
+import {
+  articleToStory,
+  fetchStories,
+  fetchStoryIds,
+  type HackerNewsStory,
+} from "@/lib/hn";
 
 /**
- * How far down HN's already score-ranked top list to scan. Today's
- * highest-scoring stories sit near the front, so this keeps the cold-start
- * fetch count small without changing what the newsletter can pick from.
+ * How far back the email digs for the daily digest. The database is refreshed
+ * every 30 minutes by the ingest cron, so this is both fresher and much
+ * cheaper than scanning HN live.
  */
-const TOP_STORIES_SCAN = 100;
+const TOP_STORIES_WINDOW_HOURS = 72;
+const WIDENED_WINDOW_DAYS = 7;
+/** Small live fallback only when the database has nothing usable. */
+const LIVE_FALLBACK_SCAN = 20;
+
+const ARTICLE_STORY_SELECT = {
+  externalId: true,
+  title: true,
+  url: true,
+  text: true,
+  excerpt: true,
+  author: true,
+  score: true,
+  commentCount: true,
+  publishedAt: true,
+} as const;
+
+async function fromDatabase(since: Date, limit: number) {
+  const rows = await prisma.article.findMany({
+    where: { sourceId: "hackernews", publishedAt: { gte: since } },
+    orderBy: [{ score: "desc" }, { publishedAt: "desc" }],
+    take: limit,
+    select: ARTICLE_STORY_SELECT,
+  });
+
+  return rows
+    .map(articleToStory)
+    .filter((story): story is HackerNewsStory => story !== null);
+}
 
 /**
- * Fetches the top stories for the current day, ordered by popularity
- * (HN score, descending).
+ * Fetches the top stories for the current digest, ordered by HN score.
  *
- * HN's `topstories` endpoint is a live, ever-changing ranking, so we filter
- * to stories posted since the start of today (UTC) so the newsletter reflects
- * "that day's" best stories. Early in the day there may not be `limit` of them
- * yet, in which case we fall back to the head of the live top list so the
- * email is never short.
+ * Prefers the ingested Article table (one database query, stored excerpts) so
+ * a newsletter send stays well inside the Workers free-plan subrequest budget.
+ * Falls back to a bounded live scan only if the database is empty.
  */
 export async function fetchTopStories(limit: number = 5) {
   try {
+    const recent = await fromDatabase(
+      new Date(Date.now() - TOP_STORIES_WINDOW_HOURS * 3_600_000),
+      limit,
+    );
+    if (recent.length >= limit) return recent;
+
+    const widened = await fromDatabase(
+      new Date(Date.now() - WIDENED_WINDOW_DAYS * 86_400_000),
+      limit,
+    );
+    if (widened.length > 0) return widened;
+  } catch (error) {
+    console.error("Error fetching top stories from database: ", error);
+  }
+
+  try {
     const storyIds = await fetchStoryIds("top");
-    const stories = await fetchStories(storyIds.slice(0, TOP_STORIES_SCAN));
-
-    const startOfToday = Date.UTC(
-      new Date().getUTCFullYear(),
-      new Date().getUTCMonth(),
-      new Date().getUTCDate(),
-    );
-    const todaysStories = stories.filter(
-      (story) => story.time !== undefined && story.time * 1000 >= startOfToday,
-    );
-
-    const pool = todaysStories.length >= limit ? todaysStories : stories;
-
-    return [...pool]
+    const stories = await fetchStories(storyIds.slice(0, LIVE_FALLBACK_SCAN));
+    return [...stories]
       .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
       .slice(0, limit);
   } catch (error) {

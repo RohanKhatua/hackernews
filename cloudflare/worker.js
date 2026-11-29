@@ -23,10 +23,11 @@ const INGEST_PATH = "/api/cron/ingest";
 const JOBS = {
   "*/30 * * * *": INGEST_PATH,
   "30 1 * * *": "/api/send-newsletter",
-  "30 2 * * 1": "/api/send-recommended",
+  "30 2 * * MON": "/api/send-recommended",
 };
 // Note: send-newsletter runs daily at 01:30 UTC and send-recommended weekly
-// (Mondays 02:30 UTC) — the same schedules previously configured on Vercel.
+// (Mondays 02:30 UTC). Cloudflare numbers weekdays 1=Sunday..7=Saturday, so
+// the day is spelled out to avoid the "1 means Monday" trap.
 
 function appUrl(env) {
   const base = env.APP_URL && env.APP_URL.replace(/\/$/, "");

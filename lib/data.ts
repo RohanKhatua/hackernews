@@ -98,6 +98,12 @@ function orderForCategory(category: NewsCategory) {
 }
 
 /**
+ * Ranked feeds only look at recent stories. Ordering by raw score across the
+ * whole archive makes months-old viral posts permanently outrank today's news.
+ */
+const RANKED_FEED_WINDOW_HOURS = 72;
+
+/**
  * Live HN fallback so the site keeps working before the first ingest run (or
  * if the database is unavailable). Mirrors the DB ordering by score for top.
  */
@@ -143,12 +149,17 @@ export async function getFeed({
   sourceId,
 }: GetFeedOptions): Promise<FeedPage> {
   const safePage = Math.max(1, page);
+  const rankedSince =
+    category === "top" || category === "best"
+      ? new Date(Date.now() - RANKED_FEED_WINDOW_HOURS * 3_600_000)
+      : undefined;
 
   try {
     const articles = await prisma.article.findMany({
       where: {
         categories: { has: category },
         ...(sourceId ? { sourceId } : {}),
+        ...(rankedSince ? { publishedAt: { gte: rankedSince } } : {}),
       },
       include: ARTICLE_INCLUDE,
       orderBy: orderForCategory(category),
