@@ -8,6 +8,11 @@ updates:
       time: "06:00"
       timezone: "UTC"
     open-pull-requests-limit: 5
+    ignore:
+      # Next.js 15.5 cannot use the TypeScript 7 native compiler (it needs the
+      # JS compiler API). Revisit when the app moves to Next 16.2.11+.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       bun-minor-patch:
         patterns: ["*"]
