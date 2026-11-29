@@ -1,8 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-	// Prisma's generated client must go through OpenNext's workerd patching
-	// (opennext.js.org/cloudflare/howtos/db).
-	serverExternalPackages: ["@prisma/client", ".prisma/client"],
+	// The Prisma runtime must be resolved by OpenNext for the Workers build
+	// (opennext.js.org/cloudflare/howtos/db). The client itself is generated
+	// into `app/generated/prisma` by the `prisma-client` generator.
+	serverExternalPackages: ["@prisma/client"],
 	images: {
 		unoptimized: true,
 	},

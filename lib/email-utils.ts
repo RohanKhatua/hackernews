@@ -20,7 +20,7 @@ import {
   type EmailKind,
 } from "@/lib/email/logging";
 import type { HackerNewsStory } from "@/lib/hn";
-import type { Subscriber } from "@prisma/client";
+import type { Subscriber } from "@/app/generated/prisma/client";
 
 type Recipient = Pick<Subscriber, "id" | "email" | "name">;
 

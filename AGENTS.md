@@ -10,7 +10,8 @@
 
 - This is a single Next.js App Router application: pages/UI are under `app/` and `components/`; server-side HN fetching and business logic live in `lib/`; API handlers are `app/api/**/route.ts`.
 - `lib/hn.ts` fetches and caches official Hacker News API data with a 5-minute revalidation window. `middleware.ts` creates the anonymous reader cookie and must keep forwarding it to downstream handlers.
-- PostgreSQL access is through the singleton Prisma client in `lib/db.ts`. The schema is `prisma/schema.prisma`; apply database changes with Prisma migrations and regenerate the client after schema changes (`bunx prisma migrate dev`, `bunx prisma generate`). Do not edit generated Prisma output under `app/generated/` by hand.
+- PostgreSQL access is through the singleton Prisma client in `lib/db.ts`. The schema is `prisma/schema.prisma` and CLI configuration (schema path, `DATABASE_URL`) lives in `prisma.config.ts`. Apply database changes with Prisma migrations and regenerate the client after schema changes (`bunx prisma migrate dev`, `bunx prisma generate`). Prisma 7 generates two clients into `app/generated/` (gitignored via `postinstall`): the app uses the `runtime = "cloudflare"` client (static Wasm query compiler for Workers), while scripts use the Node client (`app/generated/prisma-node`). Do not edit generated Prisma output under `app/generated/` by hand.
+- Next.js runs on Turbopack (`next dev --turbopack`, `next build --turbopack`). This is required for Prisma 7 on Workers: the Workerd client imports its Wasm query compiler with `?module`, which OpenNext patches for the Worker bundle but webpack cannot handle.
 - `react-emails/` is a separate Bun package for React Email templates (`bun run dev` from that directory); it has its own manifest and lockfile.
 
 ## Configuration and operations

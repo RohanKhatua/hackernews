@@ -1,4 +1,4 @@
-import type { Keyword } from "@prisma/client";
+import type { Keyword } from "@/app/generated/prisma/client";
 
 export const SITE_NAME = "Hacker News - But Better";
 export const SITE_DESCRIPTION =
