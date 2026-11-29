@@ -52,7 +52,13 @@ jobs:
         run: bunx opennextjs-cloudflare build
       - name: Deploy app worker
         run: bunx wrangler deploy
+        env:
+          # Skip the OpenNext deploy wrapper: it calls getPlatformProxy and
+          # demands a local Hyperdrive connection string, which CI does not have.
+          OPEN_NEXT_DEPLOY: "true"
       - name: Deploy cron worker
         run: bunx wrangler deploy --config cloudflare/wrangler.toml
+        env:
+          OPEN_NEXT_DEPLOY: "true"
       - name: Smoke test
         run: curl --retry 5 --retry-delay 5 -fsS https://hn.rohankhatua.dev/ > /dev/null
