@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BLOCKED_BOT_USER_AGENTS } from "@/lib/bots";
 import { getSiteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
@@ -6,9 +7,20 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        userAgent: [...BLOCKED_BOT_USER_AGENTS],
+        disallow: "/",
+      },
+      {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin", "/setup", "/auth/", "/recommended"],
+        disallow: [
+          "/api/",
+          "/admin",
+          "/setup",
+          "/auth/",
+          "/recommended",
+          "/search",
+        ],
       },
     ],
     sitemap: `${base}/sitemap.xml`,
