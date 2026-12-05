@@ -45,7 +45,7 @@ export default function UserPage({
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 sm:px-6">
+      <main className="flex-1 container max-w-5xl py-4 sm:py-6 px-4 sm:px-6">
         {loading ? (
           <div className="space-y-4">
             <Skeleton className="h-12 w-1/3 mb-6" />

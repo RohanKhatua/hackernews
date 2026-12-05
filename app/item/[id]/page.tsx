@@ -108,7 +108,7 @@ export default async function ItemPage({
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 sm:px-6 overflow-x-hidden">
+      <main className="flex-1 container max-w-5xl py-4 sm:py-6 px-4 sm:px-6 overflow-x-hidden">
         <ReadTracker
           story={{
             id: story.id,

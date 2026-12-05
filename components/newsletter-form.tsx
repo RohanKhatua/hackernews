@@ -48,7 +48,7 @@ export function NewsletterForm() {
   };
 
   return (
-    <div className="mt-1 rounded-md border-[1.5px] border-foreground p-5">
+    <div className="rounded-md border-[1.5px] border-foreground p-5">
       <span className="eyebrow mb-2 flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-[2px] bg-code" aria-hidden="true" />
         Daily digest
@@ -58,7 +58,7 @@ export function NewsletterForm() {
         Top stories each morning, plus picks from your reading history.
       </p>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         <div>
           <Input
             type="email"

@@ -63,11 +63,13 @@ export function Header() {
 
   return (
     <header className="border-b-[3px] border-foreground bg-background">
-      <div className="container max-w-4xl px-4 sm:px-6">
-        <div className="flex items-center gap-4 pt-4 pb-3 sm:pt-5">
+      {/* Phones and tablets: brand and utilities, then the tabs on their own
+          row. Desktop: everything on one row. */}
+      <div className="container flex max-w-5xl flex-wrap items-center gap-x-6 px-4 sm:px-6">
+        <div className="contents">
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-3 text-foreground no-underline"
+            className="order-1 flex min-w-0 items-center gap-3 py-4 text-foreground no-underline lg:py-5"
             aria-label="Hacker News, But Better: top stories"
           >
             <BrandMark />
@@ -75,13 +77,13 @@ export function Header() {
               <span className="block truncate text-[19px] font-[850] uppercase leading-none tracking-[-0.01em] [font-stretch:125%] sm:text-[22px]">
                 HN, but better
               </span>
-              <span className="mt-1 hidden text-[12.5px] font-medium leading-tight text-muted-foreground sm:block">
+              <span className="mt-1 hidden text-[12.5px] font-medium leading-tight text-muted-foreground sm:block lg:hidden xl:block">
                 A calmer Hacker News reader
               </span>
             </span>
           </Link>
 
-          <div className="ml-auto flex flex-none items-center gap-4">
+          <div className="order-2 ml-auto flex flex-none items-center gap-4 lg:order-3 lg:ml-0">
             <Link
               href="/search"
               className={cn(utility, isActive("/search") && "underline")}
@@ -112,7 +114,7 @@ export function Header() {
 
         <nav
           aria-label="Feeds"
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+          className="order-3 -mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:w-full sm:px-0 lg:order-2 lg:ml-auto lg:w-auto lg:pb-0 [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map(({ href, label }) => {
             const active = isActive(href);

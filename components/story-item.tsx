@@ -105,7 +105,7 @@ export function StoryItem({
     "text-muted-foreground no-underline hover:text-foreground hover:underline";
 
   return (
-    <article className="border-b border-border py-3.5 last:border-0">
+    <article className="border-b border-border py-2.5 last:border-0">
       <div className="flex gap-3">
         {index !== undefined && (
           <span className="w-6 flex-none pt-[3px] text-right font-mono text-xs tabular-nums text-muted-foreground sm:w-7">
@@ -123,10 +123,11 @@ export function StoryItem({
             >
               {title}
             </Link>
+            {url && domain && " "}
             {url && domain && (
               <Link
                 href={url}
-                className="ml-2 inline-flex items-center gap-1 align-baseline text-xs font-normal tracking-normal text-muted-foreground no-underline hover:text-foreground hover:underline"
+                className="inline-flex items-center gap-1 align-baseline text-xs font-normal tracking-normal text-muted-foreground no-underline hover:text-foreground hover:underline"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => recordInteraction("read")}
@@ -139,11 +140,11 @@ export function StoryItem({
             )}
           </h3>
           {excerpt && (
-            <p className="m-0 mt-1 text-sm leading-relaxed text-muted-foreground break-words">
+            <p className="m-0 mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground break-words">
               {excerpt}
             </p>
           )}
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
             <span className="font-mono text-xs font-medium tabular-nums text-foreground">
               {score}
               <span className="ml-1 font-sans font-normal text-muted-foreground">
@@ -166,7 +167,7 @@ export function StoryItem({
                   size="sm"
                   disabled={isLiking || liked}
                   onClick={likeStory}
-                  className={`h-7 w-7 rounded-full p-0 hover:bg-secondary ${liked ? "text-code disabled:opacity-100" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`h-6 w-6 rounded-full p-0 hover:bg-secondary ${liked ? "text-code disabled:opacity-100" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Heart
                     className="h-3.5 w-3.5"
@@ -180,7 +181,7 @@ export function StoryItem({
                   size="sm"
                   disabled={isDismissing}
                   onClick={dismissStory}
-                  className="h-7 w-7 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  className="h-6 w-6 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span className="sr-only">Show fewer stories like this</span>
