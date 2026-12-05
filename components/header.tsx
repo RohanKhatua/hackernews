@@ -1,223 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import { Triangle, SearchIcon, Menu, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { SearchIcon, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useAuth, useLogout } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
+
+const FEEDS = [
+  { href: "/", label: "Top" },
+  { href: "/newest", label: "New" },
+  { href: "/best", label: "Best" },
+  { href: "/ask", label: "Ask" },
+  { href: "/show", label: "Show" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/topics", label: "Topics" },
+  { href: "/recommended", label: "For you" },
+];
+
+/**
+ * The mark: a corner of a contribution graph, in the code accent that
+ * rohankhatua.dev uses for programming projects.
+ */
+function BrandMark() {
+  const cells = [0.35, 0.6, 1, 0.6, 1, 0.35, 1, 0.35, 0.8];
+  return (
+    <svg
+      viewBox="0 0 30 30"
+      className="h-[30px] w-[30px] flex-none"
+      aria-hidden="true"
+    >
+      {cells.map((opacity, i) => (
+        <rect
+          key={i}
+          x={(i % 3) * 10 + 1}
+          y={Math.floor(i / 3) * 10 + 1}
+          width="8"
+          height="8"
+          rx="1.5"
+          fill="hsl(var(--code))"
+          fillOpacity={opacity}
+        />
+      ))}
+    </svg>
+  );
+}
 
 export function Header() {
   const pathname = usePathname();
   const { isAuthenticated, isAdmin } = useAuth();
   const { logout } = useLogout();
 
-  // Helper function to determine if link is active
-  const isActive = (path: string) => {
-    if (path === "/" && pathname === "/") return true;
-    if (path !== "/" && pathname.startsWith(path)) return true;
-    return false;
-  };
+  const isActive = (path: string) =>
+    path === "/" ? pathname === "/" : pathname.startsWith(path);
+
+  const tabs = isAdmin
+    ? [...FEEDS, { href: "/admin/newsletter", label: "Admin" }]
+    : FEEDS;
+
+  const utility =
+    "inline-flex items-center gap-1.5 text-sm font-medium text-foreground no-underline hover:underline";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center px-4 md:px-6">
-        <div className="flex items-center">
-          <Link href="/" className="flex items-center space-x-2 mr-4">
-            <Triangle className="h-6 w-6 text-primary" fill="currentColor" />
-            <span className="font-bold text-primary">HN</span>
+    <header className="border-b-[3px] border-foreground bg-background">
+      <div className="container max-w-4xl px-4 sm:px-6">
+        <div className="flex items-center gap-4 pt-4 pb-3 sm:pt-5">
+          <Link
+            href="/"
+            className="flex min-w-0 items-center gap-3 text-foreground no-underline"
+            aria-label="Hacker News, But Better: top stories"
+          >
+            <BrandMark />
+            <span className="min-w-0">
+              <span className="block truncate text-[19px] font-[850] uppercase leading-none tracking-[-0.01em] [font-stretch:125%] sm:text-[22px]">
+                HN, but better
+              </span>
+              <span className="mt-1 hidden text-[12.5px] font-medium leading-tight text-muted-foreground sm:block">
+                A calmer Hacker News reader
+              </span>
+            </span>
           </Link>
 
-          {/* Mobile Navigation */}
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[240px] sm:w-[300px]">
-              <div className="flex flex-col space-y-4 mt-6">
-                <Link
-                  href="/"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  top
-                </Link>
-                <Link
-                  href="/newest"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/newest") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  new
-                </Link>
-                <Link
-                  href="/best"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/best") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  best
-                </Link>
-                <Link
-                  href="/ask"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/ask") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  ask
-                </Link>
-                <Link
-                  href="/show"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/show") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  show
-                </Link>
-                <Link
-                  href="/jobs"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/jobs") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  jobs
-                </Link>
-                <Link
-                  href="/topics"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/topics") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  topics
-                </Link>
-                <Link
-                  href="/search"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/search") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  search
-                </Link>
-                <Link
-                  href="/recommended"
-                  className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/recommended") ? "font-medium" : "text-muted-foreground"}`}
-                >
-                  recommended
-                </Link>
-
-                {isAdmin && (
-                  <Link
-                    href="/admin/newsletter"
-                    className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/admin") ? "font-medium" : "text-muted-foreground"}`}
-                  >
-                    admin
-                  </Link>
-                )}
-
-                {isAuthenticated && (
-                  <button
-                    onClick={() => logout()}
-                    className="flex items-center text-base py-2 px-4 rounded-md hover:bg-secondary text-muted-foreground"
-                  >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    logout
-                  </button>
-                )}
-
-                {!isAuthenticated && (
-                  <Link
-                    href="/auth/login"
-                    className={`text-base py-2 px-4 rounded-md hover:bg-secondary ${isActive("/auth/login") ? "font-medium" : "text-muted-foreground"}`}
-                  >
-                    login
-                  </Link>
-                )}
-              </div>
-            </SheetContent>
-          </Sheet>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-4 text-sm font-medium">
+          <div className="ml-auto flex flex-none items-center gap-4">
             <Link
-              href="/"
-              className={`transition-colors hover:text-primary ${isActive("/") ? "text-primary" : "text-muted-foreground"}`}
+              href="/search"
+              className={cn(utility, isActive("/search") && "underline")}
             >
-              top
-            </Link>
-            <Link
-              href="/newest"
-              className={`transition-colors hover:text-primary ${isActive("/newest") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              new
-            </Link>
-            <Link
-              href="/best"
-              className={`transition-colors hover:text-primary ${isActive("/best") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              best
-            </Link>
-            <Link
-              href="/ask"
-              className={`transition-colors hover:text-primary ${isActive("/ask") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              ask
-            </Link>
-            <Link
-              href="/show"
-              className={`transition-colors hover:text-primary ${isActive("/show") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              show
-            </Link>
-            <Link
-              href="/jobs"
-              className={`transition-colors hover:text-primary ${isActive("/jobs") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              jobs
-            </Link>
-            <Link
-              href="/topics"
-              className={`transition-colors hover:text-primary ${isActive("/topics") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              topics
-            </Link>
-            <Link
-              href="/recommended"
-              className={`transition-colors hover:text-primary ${isActive("/recommended") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              recommended
+              <SearchIcon className="h-4 w-4" />
+              <span className="hidden sm:inline">Search</span>
+              <span className="sr-only sm:hidden">Search</span>
             </Link>
 
-            {isAdmin && (
+            {isAuthenticated ? (
+              <button type="button" onClick={() => logout()} className={utility}>
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Log out</span>
+                <span className="sr-only sm:hidden">Log out</span>
+              </button>
+            ) : (
               <Link
-                href="/admin/newsletter"
-                className={`transition-colors hover:text-primary ${isActive("/admin") ? "text-primary" : "text-muted-foreground"}`}
+                href="/auth/login"
+                className={cn(utility, isActive("/auth/login") && "underline")}
               >
-                admin
+                Log in
               </Link>
             )}
-          </nav>
-        </div>
-        <div className="flex flex-1 items-center justify-end space-x-4">
-          <Link
-            href="/search"
-            className={`flex items-center gap-1 text-sm transition-colors hover:text-primary ${isActive("/search") ? "text-primary" : "text-muted-foreground"}`}
-          >
-            <SearchIcon className="h-4 w-4" />
-            <span className="hidden sm:inline">search</span>
-          </Link>
 
-          <div className="mr-2">
             <ThemeToggle />
           </div>
-
-          {isAuthenticated ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => logout()}
-              className="text-sm text-muted-foreground hover:text-primary"
-            >
-              <LogOut className="h-4 w-4 mr-1" />
-              logout
-            </Button>
-          ) : (
-            <Link
-              href="/auth/login"
-              className={`text-sm transition-colors hover:text-primary ${isActive("/auth/login") ? "text-primary" : "text-muted-foreground"}`}
-            >
-              login
-            </Link>
-          )}
         </div>
+
+        <nav
+          aria-label="Feeds"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          {tabs.map(({ href, label }) => {
+            const active = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex-none whitespace-nowrap rounded-full border-[1.5px] px-3 py-1.5 text-[13.5px] font-[550] leading-none no-underline transition-colors",
+                  active
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border text-foreground hover:border-foreground",
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </header>
   );

@@ -56,7 +56,7 @@ export default async function TopicsPage() {
               <Link
                 key={topic.slug}
                 href={`/topics/${topic.slug}`}
-                className="rounded-full border border-border/60 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors no-underline hover:border-foreground hover:text-foreground"
               >
                 {topic.term}
                 <span className="ml-1.5 text-xs opacity-60">

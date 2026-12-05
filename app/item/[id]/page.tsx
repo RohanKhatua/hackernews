@@ -153,12 +153,12 @@ export default async function ItemPage({
 
         {story.text && (
           <div
-            className="mt-4 p-3 sm:p-4 bg-secondary rounded-md prose prose-invert max-w-none break-words"
+            className="mt-4 p-3 sm:p-4 bg-secondary rounded-md prose dark:prose-invert max-w-none break-words"
             dangerouslySetInnerHTML={{ __html: story.text }}
           />
         )}
 
-        <h2 className="text-lg font-medium mt-6 sm:mt-8 mb-4">
+        <h2 className="mt-8 mb-2 border-b-2 border-foreground pb-2 text-lg">
           {commentCount} {commentCount === 1 ? "comment" : "comments"}
         </h2>
 
@@ -174,7 +174,7 @@ export default async function ItemPage({
               href={`https://news.ycombinator.com/item?id=${story.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-primary"
+              className="text-inherit no-underline hover:underline"
             >
               Read the full thread on Hacker News →
             </a>

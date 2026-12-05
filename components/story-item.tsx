@@ -101,69 +101,72 @@ export function StoryItem({
 
   if (dismissed) return null;
 
+  const metaLink =
+    "text-muted-foreground no-underline hover:text-foreground hover:underline";
+
   return (
-    <div className="py-3 border-b border-border/40 last:border-0">
-      <div className="flex">
+    <article className="border-b border-border py-3.5 last:border-0">
+      <div className="flex gap-3">
         {index !== undefined && (
-          <div className="mr-2 flex-shrink-0">
-            <span className="text-muted-foreground text-base w-5 sm:w-6 text-right inline-block">
-              {index}.
-            </span>
-          </div>
+          <span className="w-6 flex-none pt-[3px] text-right font-mono text-xs tabular-nums text-muted-foreground sm:w-7">
+            {index}
+          </span>
         )}
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="m-0 text-base font-semibold leading-snug tracking-[-0.01em] sm:text-[17px]">
             <Link
               href={url || internalPath}
-              className="text-foreground font-medium text-base sm:text-lg break-words hover:text-primary"
+              className="break-words text-foreground no-underline hover:text-link hover:underline visited:text-muted-foreground"
               target={url ? "_blank" : undefined}
               rel={url ? "noopener noreferrer" : undefined}
               onClick={() => recordInteraction("read")}
             >
               {title}
             </Link>
-            {url && (
+            {url && domain && (
               <Link
                 href={url}
-                className="text-sm text-muted-foreground flex items-center gap-1 hover:text-primary"
+                className="ml-2 inline-flex items-center gap-1 align-baseline text-xs font-normal tracking-normal text-muted-foreground no-underline hover:text-foreground hover:underline"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => recordInteraction("read")}
               >
-                <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                <span className="truncate max-w-[120px] sm:max-w-none">
+                <span className="truncate max-w-[160px] sm:max-w-none">
                   {domain}
                 </span>
+                <ExternalLink className="h-3 w-3 flex-shrink-0" />
               </Link>
             )}
-          </div>
+          </h3>
           {excerpt && (
-            <p className="mt-1 text-sm text-muted-foreground break-words">
+            <p className="m-0 mt-1 text-sm leading-relaxed text-muted-foreground break-words">
               {excerpt}
             </p>
           )}
-          <div className="mt-1 text-sm text-muted-foreground flex flex-wrap items-center">
-            <span>{score} points</span>
-            <span className="mx-1">•</span>
-            <Link href={`/user/${by}`} className="hover:text-primary">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+            <span className="font-mono text-xs font-medium tabular-nums text-foreground">
+              {score}
+              <span className="ml-1 font-sans font-normal text-muted-foreground">
+                {score === 1 ? "point" : "points"}
+              </span>
+            </span>
+            <Link href={`/user/${by}`} className={metaLink}>
               {by}
             </Link>
-            <span className="mx-1">•</span>
             <span>{formattedTime}</span>
-            <span className="mx-1">•</span>
-            <Link href={internalPath} className="hover:text-primary">
-              {descendants} {descendants === 1 ? "comment" : "comments"}
+            <Link href={internalPath} className={metaLink}>
+              <span className="font-mono text-xs tabular-nums">{descendants}</span>{" "}
+              {descendants === 1 ? "comment" : "comments"}
             </Link>
             {canInteract && (
-              <>
-                <span className="mx-1">•</span>
+              <span className="ml-auto inline-flex items-center gap-1">
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   disabled={isLiking || liked}
                   onClick={likeStory}
-                  className="h-6 px-1 text-muted-foreground hover:text-primary"
+                  className={`h-7 w-7 rounded-full p-0 hover:bg-secondary ${liked ? "text-code disabled:opacity-100" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   <Heart
                     className="h-3.5 w-3.5"
@@ -177,16 +180,16 @@ export function StoryItem({
                   size="sm"
                   disabled={isDismissing}
                   onClick={dismissStory}
-                  className="h-6 px-1 text-muted-foreground hover:text-primary"
+                  className="h-7 w-7 rounded-full p-0 text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span className="sr-only">Show fewer stories like this</span>
                 </Button>
-              </>
+              </span>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

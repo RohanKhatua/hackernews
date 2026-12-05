@@ -1,88 +1,68 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 
+/*
+ * The rohankhatua.dev board: white paper, black ink, Mona Sans, and one
+ * accent per interest. This is a code project, so its accent is the
+ * contribution-graph green. Links are map blue, as on every sibling site.
+ * Dark mode flips the board: black paper, white ink, same accents.
+ *
+ * Tokens stay as bare HSL channels so tailwind.config.ts (and shadcn) can
+ * wrap them in hsl().
+ */
 @layer base {
 	:root {
-		/* Warmer, slightly deeper background for better readability */
-		--background: 40 30% 96%;
-		/* Much darker foreground for strong contrast - true black with slight warmth */
-		--foreground: 220 30% 10%;
+		--paper: 0 0% 100%; /* #ffffff */
+		--ink: 0 0% 0%; /* #000000 */
+		--graphite: 0 0% 35%; /* #595959 */
+		--rule: 0 0% 85.5%; /* #dadada */
+		--wash: 0 0% 95.7%; /* #f4f4f4 */
+		--code: 137 57% 41%; /* #2da44e, contribution-graph green */
+		--link: 214 76% 48%; /* #1e6fd9, map blue */
+		--f1: 2 100% 44%; /* #e10600, racing red */
 
-		--card: 40 30% 99%;
-		--card-foreground: 220 30% 10%;
+		--background: var(--paper);
+		--foreground: var(--ink);
+		--card: var(--paper);
+		--card-foreground: var(--ink);
+		--popover: var(--paper);
+		--popover-foreground: var(--ink);
+		--primary: var(--ink);
+		--primary-foreground: var(--paper);
+		--secondary: var(--wash);
+		--secondary-foreground: var(--ink);
+		--muted: var(--wash);
+		--muted-foreground: var(--graphite);
+		--accent: var(--wash);
+		--accent-foreground: var(--ink);
+		--destructive: var(--f1);
+		--destructive-foreground: var(--paper);
+		--border: var(--rule);
+		--input: var(--rule);
+		--ring: var(--link);
 
-		--popover: 40 30% 99%;
-		--popover-foreground: 220 30% 10%;
+		--radius: 0.375rem;
 
-		/* More vibrant primary accent color */
-		--primary: 24 85% 50%;
-		--primary-foreground: 60 30% 98%;
+		--chart-1: var(--code);
+		--chart-2: var(--link);
+		--chart-3: var(--code);
+		--chart-4: 45 100% 50%; /* aviation yellow */
+		--chart-5: 293 56% 39%; /* transit purple */
 
-		/* More distinct secondary tones */
-		--secondary: 40 30% 88%;
-		--secondary-foreground: 220 30% 10%;
-
-		--muted: 40 25% 90%;
-		--muted-foreground: 220 30% 25%;
-
-		/* More colorful accent */
-		--accent: 30 60% 85%;
-		--accent-foreground: 24 80% 30%;
-
-		--destructive: 0 75% 50%;
-		--destructive-foreground: 60 30% 98%;
-
-		--border: 40 20% 80%;
-		--input: 40 25% 85%;
-		--ring: 24 85% 50%;
-
-		--radius: 0.5rem;
-
-		/* More vibrant chart colors with better distinction */
-		--chart-1: 24 85% 50%;
-		--chart-2: 200 75% 45%;
-		--chart-3: 160 65% 40%;
-		--chart-4: 120 60% 45%;
-		--chart-5: 280 60% 55%;
+		color-scheme: light;
 	}
 
 	.dark {
-		/* Softer dark background - not pure black */
-		--background: 220 15% 13%;
-		/* Warm off-white - not harsh white */
-		--foreground: 40 15% 90%;
+		--paper: 0 0% 0%;
+		--ink: 0 0% 100%;
+		--graphite: 0 0% 65%;
+		--rule: 0 0% 20%;
+		--wash: 0 0% 9%;
+		--code: 135 50% 52%; /* #3fb950 */
+		--link: 214 85% 64%; /* #5c9cf0 */
+		--f1: 2 90% 58%;
 
-		--card: 220 15% 16%;
-		--card-foreground: 40 15% 90%;
-
-		--popover: 220 15% 16%;
-		--popover-foreground: 40 15% 90%;
-
-		/* Warmer primary that's visible but not harsh */
-		--primary: 20 80% 60%;
-		--primary-foreground: 40 15% 98%;
-
-		--secondary: 220 15% 22%;
-		--secondary-foreground: 40 15% 90%;
-
-		--muted: 220 15% 22%;
-		--muted-foreground: 40 10% 70%;
-
-		--accent: 220 15% 22%;
-		--accent-foreground: 40 15% 90%;
-
-		--destructive: 0 65% 60%;
-		--destructive-foreground: 40 15% 98%;
-
-		--border: 220 15% 25%;
-		--input: 220 15% 22%;
-		--ring: 20 80% 60%;
-
-		--chart-1: 20 80% 60%;
-		--chart-2: 190 70% 60%;
-		--chart-3: 150 60% 50%;
-		--chart-4: 100 50% 60%;
-		--chart-5: 320 60% 60%;
+		color-scheme: dark;
 	}
 }
 
@@ -92,70 +72,79 @@
 	}
 
 	body {
-		@apply bg-background text-foreground;
-		font-feature-settings:
-			"rlig" 1,
-			"calt" 1,
-			"kern" 1;
+		@apply bg-background text-foreground antialiased;
+		font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+		font-size: 15px;
+		line-height: 1.5;
 		text-rendering: optimizeLegibility;
 	}
 
-	/* Enhanced typography for better readability */
 	h1,
 	h2,
 	h3,
 	h4,
 	h5,
 	h6 {
-		@apply font-medium tracking-tight text-foreground;
-		line-height: 1.2;
+		@apply text-foreground;
+		font-weight: 750;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
 	}
 
 	h1 {
-		@apply text-4xl md:text-5xl mb-6;
+		@apply text-3xl md:text-4xl mb-5;
+		font-weight: 800;
+		font-stretch: 112%;
 	}
 
 	h2 {
-		@apply text-3xl md:text-4xl mb-5;
+		@apply text-2xl mb-4;
 	}
 
 	h3 {
-		@apply text-2xl md:text-3xl mb-4;
+		@apply text-xl mb-3;
 	}
 
 	h4 {
-		@apply text-xl md:text-2xl mb-3;
-	}
-
-	p,
-	li,
-	blockquote {
-		@apply text-base leading-relaxed md:text-lg md:leading-relaxed mb-4;
+		@apply text-lg mb-2;
 	}
 
 	a {
-		@apply text-primary hover:text-primary/80 underline-offset-2;
+		color: hsl(var(--link));
+		text-underline-offset: 0.18em;
 	}
 
-	/* Improved code formatting */
+	code,
+	pre,
+	kbd {
+		font-family: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+	}
+
 	code,
 	pre {
-		@apply font-mono text-sm md:text-base bg-accent/70 rounded px-1;
+		@apply text-[0.9em] bg-secondary rounded px-1;
 	}
 
 	pre {
-		@apply p-4 my-6 overflow-x-auto border border-accent;
+		@apply p-4 my-4 overflow-x-auto border border-border;
 	}
 
-	/* Better focus states for accessibility */
 	:focus-visible {
-		@apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+		outline: 2px solid hsl(var(--link));
+		outline-offset: 2px;
 	}
 
-	/* Responsive adjustments */
-	@media (max-width: 640px) {
-		html {
-			font-size: 15px;
-		}
+	::selection {
+		background: hsl(var(--ink));
+		color: hsl(var(--paper));
 	}
+}
+
+/* Section label, as on the sibling sites: small, bold, spaced capitals. */
+@utility eyebrow {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: hsl(var(--graphite));
 }
