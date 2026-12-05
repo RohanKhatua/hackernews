@@ -44,35 +44,35 @@ export async function StoryFeed({
       <FeedList items={feed.items} startIndex={startIndex} />
 
       <nav
-        className="flex justify-between items-center mt-6"
+        className="mt-6 flex items-center justify-between border-t-2 border-foreground pt-4"
         aria-label="Pagination"
       >
         {feed.hasPrev ? (
           <Link
             href={feedPageHref(category, feed.page - 1)}
-            className="text-sm hover:text-primary"
+            className="rounded-full border-[1.5px] border-border px-3.5 py-1.5 text-sm font-semibold text-foreground no-underline hover:border-foreground"
             rel="prev"
           >
             ← Previous
           </Link>
         ) : (
-          <span className="text-sm text-muted-foreground opacity-50">
+          <span className="px-3.5 py-1.5 text-sm text-muted-foreground opacity-50">
             ← Previous
           </span>
         )}
-        <span className="text-sm text-muted-foreground py-2">
+        <span className="eyebrow py-2">
           Page {feed.page}
         </span>
         {feed.hasNext ? (
           <Link
             href={feedPageHref(category, feed.page + 1)}
-            className="text-sm hover:text-primary"
+            className="rounded-full border-[1.5px] border-border px-3.5 py-1.5 text-sm font-semibold text-foreground no-underline hover:border-foreground"
             rel="next"
           >
             Next →
           </Link>
         ) : (
-          <span className="text-sm text-muted-foreground opacity-50">
+          <span className="px-3.5 py-1.5 text-sm text-muted-foreground opacity-50">
             Next →
           </span>
         )}

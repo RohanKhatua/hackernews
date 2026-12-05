@@ -27,7 +27,7 @@ export default async function AskPage({
 	return (
 		<div className="min-h-screen flex flex-col">
 			<Header />
-			<main className="flex-1 container max-w-4xl py-6">
+			<main className="flex-1 container max-w-5xl py-6 px-4 sm:px-6">
 				<StoryFeed category="ask" page={parsePageParam(page)} heading="Ask HN" />
 			</main>
 		</div>

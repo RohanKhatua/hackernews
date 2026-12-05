@@ -27,7 +27,7 @@ export function RelatedStories({
               <div className="flex flex-wrap items-baseline gap-2">
                 <Link
                   href={feedItemPath(item)}
-                  className="font-medium text-base hover:text-primary break-words"
+                  className="font-medium text-base text-inherit no-underline hover:underline break-words"
                 >
                   {item.title}
                 </Link>

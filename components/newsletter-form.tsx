@@ -48,13 +48,17 @@ export function NewsletterForm() {
   };
 
   return (
-    <div className="rounded-lg p-6 my-6">
-      <h2 className="text-xl font-bold mb-2">Subscribe to HN Newsletter</h2>
-      <p className="text-slate-600 dark:text-slate-400 mb-4">
-        Get top stories and recommendations from your reading history.
+    <div className="rounded-md border-[1.5px] border-foreground p-5">
+      <span className="eyebrow mb-2 flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-[2px] bg-code" aria-hidden="true" />
+        Daily digest
+      </span>
+      <h2 className="mb-2 text-lg leading-tight">The front page, by email</h2>
+      <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+        Top stories each morning, plus picks from your reading history.
       </p>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-2.5">
         <div>
           <Input
             type="email"

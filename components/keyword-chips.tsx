@@ -21,7 +21,7 @@ export function KeywordChips({
         <Link
           key={keyword.slug}
           href={`/topics/${keyword.slug}`}
-          className="rounded-full border border-border/60 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+          className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors no-underline hover:border-foreground hover:text-foreground"
         >
           #{keyword.term}
         </Link>

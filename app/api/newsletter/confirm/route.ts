@@ -9,16 +9,18 @@ function htmlPage(title: string, body: string, status = 200) {
         <title>${title}</title>
         <style>
           body {
-            font-family: Arial, sans-serif;
+            font-family: "Mona Sans", system-ui, -apple-system, sans-serif;
+            color: #000;
+            background: #fff;
             max-width: 600px;
             margin: 0 auto;
             padding: 40px 20px;
             text-align: center;
             line-height: 1.6;
           }
-          h1 { color: #333; }
-          p { color: #666; }
-          a { color: #f97316; }
+          h1 { color: #000; font-weight: 800; letter-spacing: -0.02em; }
+          p { color: #595959; }
+          a { color: #1e6fd9; }
         </style>
       </head>
       <body>${body}</body>

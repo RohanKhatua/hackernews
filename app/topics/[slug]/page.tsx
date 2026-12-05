@@ -80,7 +80,7 @@ export default async function TopicPage({
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container max-w-4xl py-6 px-4 sm:px-6">
+      <main className="flex-1 container max-w-5xl py-6 px-4 sm:px-6">
         <JsonLd
           data={[
             webPageJsonLd({
@@ -124,7 +124,7 @@ export default async function TopicPage({
                 <Link
                   key={rel.slug}
                   href={`/topics/${rel.slug}`}
-                  className="rounded-full border border-border/60 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                  className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors no-underline hover:border-foreground hover:text-foreground"
                 >
                   {rel.term}
                   <span className="ml-1.5 text-xs opacity-60">

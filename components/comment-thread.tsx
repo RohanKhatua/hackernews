@@ -81,7 +81,7 @@ function CommentNodeView({
         </Button>
         <Link
           href={`/user/${comment.by || "unknown"}`}
-          className="font-medium hover:text-primary"
+          className="font-medium text-inherit no-underline hover:underline"
         >
           {comment.by || "unknown"}
         </Link>
@@ -91,7 +91,7 @@ function CommentNodeView({
       {expanded && (
         <>
           <div
-            className="text-base mt-1 pl-5 max-w-none prose-p:my-1 prose-a:text-primary break-words overflow-x-auto"
+            className="text-base mt-1 pl-5 max-w-none prose-p:my-1 prose-a:text-link break-words overflow-x-auto"
             dangerouslySetInnerHTML={{ __html: comment.text || "" }}
           />
 

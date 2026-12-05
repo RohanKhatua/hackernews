@@ -16,21 +16,22 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "center",
           gap: "28px",
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#ffffff",
+          borderBottom: "16px solid #000000",
+          color: "#000000",
           padding: "80px",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", fontSize: "72px", fontWeight: 700 }}>
           Hacker News
-          <span style={{ color: "#fb923c" }}>&nbsp;But Better</span>
+          <span style={{ color: "#2da44e" }}>&nbsp;But Better</span>
         </div>
         <div
           style={{
             display: "flex",
             fontSize: "32px",
-            color: "#a1a1aa",
+            color: "#595959",
             lineHeight: 1.4,
             maxWidth: "900px",
           }}

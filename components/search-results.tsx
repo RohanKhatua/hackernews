@@ -259,7 +259,7 @@ function StoryResult({ item, excerpt }: StoryResultProps) {
             {item.url && (
               <Link
                 href={item.url}
-                className="text-xs text-muted-foreground flex items-center gap-1 hover:text-primary"
+                className="text-xs text-muted-foreground flex items-center gap-1 no-underline hover:underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -278,7 +278,7 @@ function StoryResult({ item, excerpt }: StoryResultProps) {
           <div className="mt-1 text-xs text-muted-foreground flex flex-wrap items-center">
             <span>{item.points || 0} points</span>
             <span className="mx-1">•</span>
-            <Link href={`/user/${item.author}`} className="hover:text-primary">
+            <Link href={`/user/${item.author}`} className="text-inherit no-underline hover:underline">
               {item.author}
             </Link>
             <span className="mx-1">•</span>
@@ -286,7 +286,7 @@ function StoryResult({ item, excerpt }: StoryResultProps) {
             <span className="mx-1">•</span>
             <Link
               href={`/item/${item.objectID}`}
-              className="hover:text-primary"
+              className="text-inherit no-underline hover:underline"
             >
               {item.num_comments || 0}{" "}
               {item.num_comments === 1 ? "comment" : "comments"}
@@ -324,7 +324,7 @@ function CommentResult({ item }: CommentResultProps) {
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <Link
             href={`/user/${item.author}`}
-            className="text-sm font-medium hover:text-primary"
+            className="text-sm font-medium text-inherit no-underline hover:underline"
           >
             {item.author}
           </Link>
@@ -332,7 +332,7 @@ function CommentResult({ item }: CommentResultProps) {
           <span className="text-xs text-muted-foreground">on:</span>
           <Link
             href={`/item/${item.story_id}`}
-            className="text-xs font-medium hover:text-primary truncate max-w-[180px] sm:max-w-none"
+            className="text-xs font-medium text-inherit no-underline hover:underline truncate max-w-[180px] sm:max-w-none"
           >
             {item.story_title || "Untitled Story"}
           </Link>
@@ -342,7 +342,7 @@ function CommentResult({ item }: CommentResultProps) {
         </div>
         <Link
           href={`/item/${item.story_id}`}
-          className="text-xs text-primary hover:underline"
+          className="text-xs text-link"
         >
           View full discussion
         </Link>

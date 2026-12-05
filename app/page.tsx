@@ -38,14 +38,14 @@ export default async function Home({
 	return (
 		<div className="min-h-screen flex flex-col">
 			<Header />
-			<main className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 sm:px-6">
-				<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-					<div className="md:col-span-2">
+			<main className="flex-1 container max-w-5xl pt-2 pb-6 sm:pb-8 px-4 sm:px-6">
+				<div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_280px]">
+					<div className="min-w-0">
 						<StoryFeed category="top" page={parsePageParam(page)} heading="Top stories" />
 					</div>
-					<div className="md:col-span-1">
+					<aside className="md:sticky md:top-6 md:self-start md:pt-3">
 						<NewsletterForm />
-					</div>
+					</aside>
 				</div>
 			</main>
 		</div>

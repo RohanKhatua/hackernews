@@ -15,7 +15,7 @@ export default function Icon() {
 			<div
 				style={{
 					fontSize: 20,
-					background: "black", // Hacker News orange
+					background: "#2da44e",
 					width: "100%",
 					height: "100%",
 					display: "flex",
@@ -23,7 +23,7 @@ export default function Icon() {
 					justifyContent: "center",
 					color: "white",
 					padding: "0.5rem",
-					borderRadius: "50%",
+					borderRadius: "6px", fontWeight: 800,
 				}}>
 				HN
 			</div>

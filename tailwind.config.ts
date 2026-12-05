@@ -19,7 +19,18 @@ const config = {
 			},
 		},
 		extend: {
+			fontFamily: {
+				sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+				mono: ["var(--font-mono)", "ui-monospace", "SF Mono", "Menlo", "monospace"],
+			},
 			colors: {
+				paper: "hsl(var(--paper))",
+				ink: "hsl(var(--ink))",
+				graphite: "hsl(var(--graphite))",
+				rule: "hsl(var(--rule))",
+				wash: "hsl(var(--wash))",
+				code: "hsl(var(--code))",
+				link: "hsl(var(--link))",
 				border: "hsl(var(--border))",
 				input: "hsl(var(--input))",
 				ring: "hsl(var(--ring))",
@@ -64,6 +75,7 @@ const config = {
 							marginBottom: "0.75em",
 						},
 						a: {
+							color: "hsl(var(--link))",
 							textDecoration: "none",
 							"&:hover": {
 								textDecoration: "underline",

@@ -29,7 +29,7 @@ export default function SearchPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 sm:px-6">
+      <main className="flex-1 container max-w-5xl py-4 sm:py-6 px-4 sm:px-6">
         <h1 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Search Hacker News</h1>
 
         <form onSubmit={handleSearch} className="flex gap-2 mb-6">

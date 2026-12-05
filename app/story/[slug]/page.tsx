@@ -139,7 +139,7 @@ export default async function StoryPage({
 
         {article.text && (
           <div
-            className="mt-4 prose prose-invert max-w-none break-words"
+            className="mt-4 prose dark:prose-invert max-w-none break-words"
             dangerouslySetInnerHTML={{ __html: article.text }}
           />
         )}
@@ -150,7 +150,7 @@ export default async function StoryPage({
               href={article.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:underline"
+              className="text-link"
             >
               Read the full article
               {article.domain ? ` at ${article.domain}` : ""} →
@@ -170,7 +170,7 @@ export default async function StoryPage({
                 <Link
                   key={topic.slug}
                   href={`/topics/${topic.slug}`}
-                  className="rounded-full border border-border/60 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                  className="rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors no-underline hover:border-foreground hover:text-foreground"
                 >
                   {topic.term}
                   <span className="ml-1.5 text-xs opacity-60">

@@ -32,8 +32,9 @@ export default async function Image({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#09090b",
-          color: "#fafafa",
+          background: "#ffffff",
+          borderBottom: "16px solid #000000",
+          color: "#000000",
           padding: "64px",
           fontFamily: "sans-serif",
         }}
@@ -45,12 +46,12 @@ export default async function Image({
             gap: "14px",
             fontSize: "30px",
             fontWeight: 700,
-            color: "#fb923c",
+            color: "#2da44e",
           }}
         >
           <span>Hacker News</span>
-          <span style={{ color: "#52525b" }}>·</span>
-          <span style={{ color: "#a1a1aa" }}>But Better</span>
+          <span style={{ color: "#dadada" }}>·</span>
+          <span style={{ color: "#595959" }}>But Better</span>
         </div>
 
         <div
@@ -64,7 +65,7 @@ export default async function Image({
           {title.slice(0, 160)}
         </div>
 
-        <div style={{ display: "flex", fontSize: "30px", color: "#a1a1aa" }}>
+        <div style={{ display: "flex", fontSize: "30px", color: "#595959" }}>
           {meta}
         </div>
       </div>

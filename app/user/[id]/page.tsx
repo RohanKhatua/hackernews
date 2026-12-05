@@ -45,7 +45,7 @@ export default function UserPage({
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 container max-w-4xl py-4 sm:py-6 px-4 sm:px-6">
+      <main className="flex-1 container max-w-5xl py-4 sm:py-6 px-4 sm:px-6">
         {loading ? (
           <div className="space-y-4">
             <Skeleton className="h-12 w-1/3 mb-6" />
@@ -58,7 +58,7 @@ export default function UserPage({
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between">
               <h1 className="text-2xl sm:text-3xl font-bold">{user.id}</h1>
-              <div className="mt-2 sm:mt-0 px-4 py-1 bg-primary/10 rounded-full text-primary text-sm font-medium">
+              <div className="mt-2 sm:mt-0 px-4 py-1 bg-secondary rounded-full text-foreground font-mono text-sm font-medium">
                 {user.karma} karma
               </div>
             </div>
