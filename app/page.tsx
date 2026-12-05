@@ -41,9 +41,14 @@ export default async function Home({
 			<main className="flex-1 container max-w-5xl pt-2 pb-6 sm:pb-8 px-4 sm:px-6">
 				<div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_280px]">
 					<div className="min-w-0">
+						{/* Phones: the sidebar sits below 30 stories, so the sign-up
+						    also gets a compact banner above the feed. */}
+						<div className="mb-1 mt-3 md:hidden">
+							<NewsletterForm collapsible />
+						</div>
 						<StoryFeed category="top" page={parsePageParam(page)} heading="Top stories" />
 					</div>
-					<aside className="md:sticky md:top-6 md:self-start md:pt-3">
+					<aside className="hidden md:sticky md:top-6 md:block md:self-start md:pt-3">
 						<NewsletterForm />
 					</aside>
 				</div>
