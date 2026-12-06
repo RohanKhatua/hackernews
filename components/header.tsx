@@ -66,15 +66,15 @@ export function Header() {
       {/* Phones and tablets: brand and utilities, then the tabs on their own
           row. Desktop: everything on one row. */}
       <div className="container flex max-w-5xl flex-wrap items-center gap-x-6 px-4 sm:px-6">
-        <div className="contents">
+        <div className="flex w-full min-w-0 items-center justify-between gap-2 lg:contents">
           <Link
             href="/"
-            className="order-1 flex min-w-0 items-center gap-3 py-4 text-foreground no-underline lg:py-5"
+            className="order-1 flex min-w-0 items-center gap-2 py-4 sm:gap-3 text-foreground no-underline lg:py-5"
             aria-label="Hacker News, But Better: top stories"
           >
             <BrandMark />
             <span className="min-w-0">
-              <span className="block truncate text-[19px] font-[850] uppercase leading-none tracking-[-0.01em] [font-stretch:125%] sm:text-[22px]">
+              <span className="block truncate text-[14px] font-[850] min-[400px]:text-[16px] uppercase leading-none tracking-[-0.01em] [font-stretch:125%] sm:text-[22px]">
                 HN, but better
               </span>
               <span className="mt-1 hidden text-[12.5px] font-medium leading-tight text-muted-foreground sm:block lg:hidden xl:block">
@@ -83,7 +83,7 @@ export function Header() {
             </span>
           </Link>
 
-          <div className="order-2 ml-auto flex flex-none items-center gap-4 lg:order-3 lg:ml-0">
+          <div className="order-2 ml-auto flex flex-none items-center gap-2 sm:gap-4 lg:order-3 lg:ml-0">
             <Link
               href="/search"
               className={cn(utility, isActive("/search") && "underline")}
