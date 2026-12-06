@@ -24,4 +24,5 @@
 
 - Keep shadcn components under `components/ui/` and use the aliases configured in `components.json` (`@/components`, `@/lib`, `@/hooks`).
 - Always raise a pull request for changes: create a descriptive branch, commit only the files you changed, push the branch, and open a PR with `gh pr create` (include a summary and the verification you ran). Never push directly to `main`.
+- Every pull request must include screenshots in its description. For visual changes, include before-and-after screenshots at the same viewport size.
 - Never commit secrets or local/generated artifacts: `.env`, `.dev.vars`, `.next/`, `.open-next/`, `.wrangler/`, or local dashboards such as `metrics-dashboard.html`.
