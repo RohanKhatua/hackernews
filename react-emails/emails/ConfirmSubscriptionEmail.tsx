@@ -1,16 +1,15 @@
+import { Button, Link, Section, Text } from "@react-email/components";
 import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Section,
-  Text,
-  Tailwind,
-} from "@react-email/components";
+  EmailLayout,
+  Swatch,
+  bodyText,
+  color,
+  eyebrow,
+  footerText,
+  heading,
+  mutedText,
+  pillButton,
+} from "../components/brand";
 
 interface ConfirmSubscriptionEmailProps {
   name?: string;
@@ -25,63 +24,65 @@ export const ConfirmSubscriptionEmail = ({
   claimUrl,
 }: ConfirmSubscriptionEmailProps) => {
   return (
-    <Tailwind>
-      <Html>
-        <Head />
-        <Preview>Confirm your Hacker News newsletter subscription</Preview>
-        <Body className="bg-gray-50 font-sans m-0 p-0">
-          <Container className="w-full max-w-none mx-auto my-0 p-8 bg-white rounded-lg shadow-sm">
-            <Section className="text-center mb-8">
-              <Heading className="text-gray-900 text-3xl font-semibold m-0 mb-1 p-0 leading-tight">
-                <span className="bg-orange-500 text-white py-1 px-2 rounded mr-2 font-bold">
-                  HN
-                </span>{" "}
-                Confirm your subscription
-              </Heading>
-            </Section>
+    <EmailLayout
+      preview="Confirm your Hacker News newsletter subscription"
+      footer={
+        <Text style={footerText}>
+          If you didn&apos;t request this, you can safely ignore this email.
+        </Text>
+      }
+    >
+      <Section style={{ padding: "28px 0 0" }}>
+        <Text style={{ ...eyebrow, margin: "0 0 10px" }}>
+          <Swatch />
+          Daily digest
+        </Text>
+        <Text style={heading}>Confirm your subscription</Text>
+        <Text style={{ ...bodyText, margin: "20px 0 0" }}>{`Hi ${
+          name || "there"
+        },`}</Text>
+        <Text style={{ ...mutedText, fontSize: "15px", lineHeight: "24px", margin: "4px 0 0" }}>
+          Please confirm that you want to receive the Hacker News newsletter.
+          You&apos;ll get the top stories each morning, plus recommendations
+          based on your reading history.
+        </Text>
+      </Section>
 
-            <Section className="mb-6">
-              <Text className="text-gray-800 text-lg">{`Hi ${
-                name || "there"
-              },`}</Text>
-              <Text className="text-gray-700">
-                Please confirm that you want to receive the Hacker News
-                newsletter. You&apos;ll get the top stories, plus
-                recommendations based on your reading history.
-              </Text>
-            </Section>
+      <Section style={{ padding: "24px 0 8px" }}>
+        <Button href={confirmUrl} style={pillButton}>
+          Confirm subscription
+        </Button>
+      </Section>
 
-            <Section className="text-center my-8">
-              <Button
-                href={confirmUrl}
-                className="bg-orange-500 text-white rounded px-6 py-3 text-base font-medium no-underline"
-              >
-                Confirm subscription
-              </Button>
-            </Section>
-
-            {claimUrl && (
-              <Section className="text-center mb-8">
-                <Text className="text-sm text-gray-600 m-0 mb-2">
-                  Reading stories on this or another device? Open the link below
-                  on that device to link its history to your recommendations.
-                </Text>
-                <Link href={claimUrl} className="text-sm text-orange-600 underline">
-                  Sync a device's reading history
-                </Link>
-              </Section>
-            )}
-
-            <Section className="mt-8 text-center">
-              <Text className="text-xs text-gray-500">
-                If you didn&apos;t request this, you can safely ignore this
-                email.
-              </Text>
-            </Section>
-          </Container>
-        </Body>
-      </Html>
-    </Tailwind>
+      {claimUrl && (
+        <Section
+          style={{
+            border: `1.5px solid ${color.ink}`,
+            borderRadius: "6px",
+            padding: "16px 18px",
+            marginTop: "24px",
+          }}
+        >
+          <Text style={{ ...eyebrow, margin: "0 0 6px" }}>Other devices</Text>
+          <Text style={{ ...mutedText, margin: "0 0 8px" }}>
+            Reading stories on this or another device? Open the link below on
+            that device to link its history to your recommendations.
+          </Text>
+          <Link
+            href={claimUrl}
+            style={{
+              ...bodyText,
+              fontSize: "14px",
+              fontWeight: 600,
+              color: color.link,
+              textDecoration: "underline",
+            }}
+          >
+            Sync a device&apos;s reading history
+          </Link>
+        </Section>
+      )}
+    </EmailLayout>
   );
 };
 

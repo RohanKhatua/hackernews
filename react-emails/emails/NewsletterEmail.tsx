@@ -1,17 +1,17 @@
+import { Link, Section, Text } from "@react-email/components";
 import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Section,
-  Text,
-  Hr,
-  Font,
-  Tailwind,
-} from "@react-email/components";
+  EmailLayout,
+  Swatch,
+  bodyText,
+  color,
+  eyebrow,
+  fontMono,
+  fontSans,
+  footerLink,
+  footerText,
+  heading,
+  mutedText,
+} from "../components/brand";
 
 /**
  * A story prepared for the newsletter. `href`/`commentsHref` are prebuilt by
@@ -52,18 +52,159 @@ function commentsUrl(story: NewsletterStory, appUrl?: string) {
   return story.commentsHref ?? `${appUrl ?? ""}/item/${story.id}`;
 }
 
-function storyMeta(story: NewsletterStory, appUrl?: string) {
+function domainOf(url?: string) {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+const figure = {
+  fontFamily: fontMono,
+  fontSize: "12px",
+  fontWeight: 500,
+  color: color.ink,
+} as const;
+
+/** Points, author and comments, laid out like the site's story rows. */
+function StoryMeta({
+  story,
+  appUrl,
+}: {
+  story: NewsletterStory;
+  appUrl?: string;
+}) {
+  const comments = story.descendants || 0;
+  const gap = <span style={{ color: color.rule }}>&nbsp;&nbsp;·&nbsp;&nbsp;</span>;
   return (
-    <Text className="text-sm text-gray-500 mt-1">
-      <span className="text-green-600 font-medium">{story.score} points</span>{" "}
-      by {story.by} •{" "}
+    <Text style={{ ...mutedText, fontSize: "13px", lineHeight: "20px", margin: "4px 0 0" }}>
+      <span style={figure}>{story.score}</span>{" "}
+      {story.score === 1 ? "point" : "points"}
+      {gap}
+      {story.by}
+      {gap}
       <Link
         href={commentsUrl(story, appUrl)}
-        className="text-gray-500 hover:text-gray-700 no-underline"
+        style={{ color: color.graphite, textDecoration: "none" }}
       >
-        {story.descendants || 0} comments
+        <span style={{ ...figure, color: color.graphite }}>{comments}</span>{" "}
+        {comments === 1 ? "comment" : "comments"}
       </Link>
     </Text>
+  );
+}
+
+function StoryRow({
+  story,
+  rank,
+  appUrl,
+  lead,
+  last,
+}: {
+  story: NewsletterStory;
+  rank: number;
+  appUrl?: string;
+  lead: boolean;
+  last: boolean;
+}) {
+  const domain = domainOf(story.url);
+  return (
+    <Section
+      style={{
+        borderBottom: last ? "none" : `1px solid ${color.rule}`,
+        padding: lead ? "20px 0 18px" : "14px 0",
+      }}
+    >
+      <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
+        <tbody>
+          <tr>
+            <td
+              width={28}
+              style={{
+                width: "28px",
+                paddingTop: lead ? "6px" : "3px",
+                paddingRight: "12px",
+                verticalAlign: "top",
+                textAlign: "right",
+                fontFamily: fontMono,
+                fontSize: "12px",
+                lineHeight: "16px",
+                color: color.graphite,
+              }}
+            >
+              {rank}
+            </td>
+            <td style={{ verticalAlign: "top" }}>
+              {lead && (
+                <Text style={{ ...eyebrow, color: color.code, margin: "0 0 6px" }}>
+                  Top story
+                </Text>
+              )}
+              <Text
+                style={{
+                  ...bodyText,
+                  fontSize: lead ? "21px" : "17px",
+                  lineHeight: lead ? "27px" : "23px",
+                  fontWeight: lead ? 750 : 600,
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                <Link
+                  href={storyUrl(story, appUrl)}
+                  style={{ color: color.ink, textDecoration: "none" }}
+                >
+                  {story.title}
+                </Link>
+                {domain && (
+                  <span
+                    style={{
+                      fontFamily: fontSans,
+                      fontSize: "12px",
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      color: color.graphite,
+                    }}
+                  >
+                    {" "}
+                    ({domain})
+                  </span>
+                )}
+              </Text>
+              {story.excerpt && (
+                <Text
+                  style={{
+                    ...mutedText,
+                    fontSize: lead ? "15px" : "14px",
+                    lineHeight: lead ? "23px" : "21px",
+                    margin: "4px 0 0",
+                  }}
+                >
+                  {story.excerpt}
+                </Text>
+              )}
+              <StoryMeta story={story} appUrl={appUrl} />
+              {story.recommendationReasons &&
+                story.recommendationReasons.length > 0 && (
+                  <Text
+                    style={{
+                      ...mutedText,
+                      fontSize: "12.5px",
+                      lineHeight: "18px",
+                      margin: "6px 0 0",
+                    }}
+                  >
+                    <Swatch />
+                    Recommended because{" "}
+                    {story.recommendationReasons.join(" and ")}.
+                  </Text>
+                )}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Section>
   );
 }
 
@@ -75,123 +216,59 @@ export const NewsletterEmail = ({
   intro = "Here are today's top stories from Hacker News:",
   preview,
 }: NewsletterEmailProps) => {
-  const [hero, ...rest] = stories;
-
   return (
-    <Tailwind>
-      <Html>
-        <Head>
-          <Font
-            fontFamily="Inter"
-            fallbackFontFamily="Arial"
-            webFont={{
-              url: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap",
-              format: "woff2",
-            }}
-            fontWeight={400}
-            fontStyle="normal"
-          />
-        </Head>
-        <Preview>{preview ?? `Hacker News ${title} • ${date}`}</Preview>
-        <Body className="bg-gray-50 font-sans m-0 p-0">
-          <Container className="w-full max-w-none mx-auto my-0 p-8 bg-white rounded-lg shadow-sm">
-            <Section className="text-center mb-8">
-              <Heading className="text-gray-900 text-3xl font-semibold m-0 mb-1 p-0 leading-tight">
-                <span className="bg-orange-500 text-white py-1 px-2 rounded mr-2 font-bold">
-                  HN
-                </span>{" "}
-                {title}
-              </Heading>
-              <Text className="text-gray-500 text-base mt-2 mb-0">{date}</Text>
-            </Section>
-
-            <Section className="mb-6">
-              <Text className="text-gray-800 text-lg">{`Hello {{name}},`}</Text>
-              <Text className="text-gray-700">{intro}</Text>
-            </Section>
-
-            {hero && (
-              <Section className="mb-10">
-                <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-orange-600 m-0 mb-2">
-                    ★ Top story of the day
-                  </Text>
-                  <Text className="m-0 mb-3">
-                    <Link
-                      href={storyUrl(hero, appUrl)}
-                      className="text-2xl font-semibold text-gray-900 no-underline leading-snug"
-                    >
-                      {hero.title}
-                    </Link>
-                  </Text>
-                  {hero.excerpt && (
-                    <Text className="text-base text-gray-600 m-0 mb-3 leading-relaxed">
-                      {hero.excerpt}
-                    </Text>
-                  )}
-                  {storyMeta(hero, appUrl)}
-                </div>
-              </Section>
+    <EmailLayout
+      preview={preview ?? `Hacker News ${title} • ${date}`}
+      appUrl={appUrl}
+      footer={
+        <>
+          <Text style={footerText}>
+            You&apos;re receiving this email because you subscribed to the
+            Hacker News newsletter.
+          </Text>
+          <Text style={{ ...footerText, margin: "6px 0 0" }}>
+            <Link href="{{unsubscribe_link}}" style={footerLink}>
+              Unsubscribe
+            </Link>{" "}
+            from these emails
+            {appUrl && (
+              <>
+                {" · "}
+                <Link href={appUrl} style={footerLink}>
+                  Read on the web
+                </Link>
+              </>
             )}
+            .
+          </Text>
+        </>
+      }
+    >
+      <Section style={{ padding: "28px 0 8px" }}>
+        <Text style={{ ...eyebrow, margin: "0 0 10px" }}>
+          <Swatch />
+          {date}
+        </Text>
+        <Text style={heading}>{title}</Text>
+        <Text style={{ ...bodyText, margin: "20px 0 0" }}>{`Hello {{name}},`}</Text>
+        <Text style={{ ...mutedText, fontSize: "15px", lineHeight: "24px", margin: "4px 0 0" }}>
+          {intro}
+        </Text>
+      </Section>
 
-            {rest.map((story, index) => (
-              <Section key={story.id} className="py-4">
-                <div className="flex">
-                  <div className="flex-shrink-0 mr-3">
-                    <span className="inline-block bg-gray-100 text-gray-600 font-semibold text-sm w-8 h-8 leading-8 text-center rounded-full">
-                      {index + 2}
-                    </span>
-                  </div>
-                  <div className="flex-grow">
-                    <Text className="m-0 mb-2 leading-relaxed">
-                      <Link
-                        href={storyUrl(story, appUrl)}
-                        className="text-lg font-medium text-gray-900 no-underline hover:underline"
-                      >
-                        {story.title}
-                      </Link>
-                    </Text>
-                    {story.excerpt && (
-                      <Text className="text-sm text-gray-600 mt-1 mb-2 leading-relaxed">
-                        {story.excerpt}
-                      </Text>
-                    )}
-                    {storyMeta(story, appUrl)}
-                    {story.recommendationReasons &&
-                      story.recommendationReasons.length > 0 && (
-                        <Text className="text-xs text-gray-500 mt-1">
-                          Recommended because{" "}
-                          {story.recommendationReasons.join(" and ")}.
-                        </Text>
-                      )}
-                  </div>
-                </div>
-                {index < rest.length - 1 && (
-                  <Hr className="border-t border-gray-200 mt-4 mb-0 p-0" />
-                )}
-              </Section>
-            ))}
-
-            <Section className="mt-8 text-center">
-              <Hr className="border-t border-gray-200 m-0 mb-5 p-0" />
-              <Text className="text-xs text-gray-500">
-                You're receiving this email because you subscribed to the Hacker
-                News newsletter.
-              </Text>
-              <Text className="text-xs text-gray-500 mt-2">
-                <Link
-                  href="{{unsubscribe_link}}"
-                  className="text-gray-500 hover:text-gray-700 underline"
-                >
-                  Unsubscribe
-                </Link>{" "}
-                from these emails.
-              </Text>
-            </Section>
-          </Container>
-        </Body>
-      </Html>
-    </Tailwind>
+      <Section style={{ borderTop: `1.5px solid ${color.ink}`, marginTop: "16px" }}>
+        {stories.map((story, index) => (
+          <StoryRow
+            key={story.id}
+            story={story}
+            rank={index + 1}
+            appUrl={appUrl}
+            lead={index === 0}
+            last={index === stories.length - 1}
+          />
+        ))}
+      </Section>
+    </EmailLayout>
   );
 };
 
