@@ -4,6 +4,7 @@ import {
   Swatch,
   bodyText,
   color,
+  dk,
   eyebrow,
   fontMono,
   fontSans,
@@ -77,19 +78,20 @@ function StoryMeta({
   appUrl?: string;
 }) {
   const comments = story.descendants || 0;
-  const gap = <span style={{ color: color.rule }}>&nbsp;&nbsp;·&nbsp;&nbsp;</span>;
+  const gap = <span className={dk.rule} style={{ color: color.rule }}>&nbsp;&nbsp;·&nbsp;&nbsp;</span>;
   return (
-    <Text style={{ ...mutedText, fontSize: "13px", lineHeight: "20px", margin: "4px 0 0" }}>
-      <span style={figure}>{story.score}</span>{" "}
+    <Text className={dk.graphite} style={{ ...mutedText, fontSize: "13px", lineHeight: "20px", margin: "4px 0 0" }}>
+      <span className={dk.ink} style={figure}>{story.score}</span>{" "}
       {story.score === 1 ? "point" : "points"}
       {gap}
       {story.by}
       {gap}
       <Link
         href={commentsUrl(story, appUrl)}
+        className={dk.graphite}
         style={{ color: color.graphite, textDecoration: "none" }}
       >
-        <span style={{ ...figure, color: color.graphite }}>{comments}</span>{" "}
+        <span className={dk.graphite} style={{ ...figure, color: color.graphite }}>{comments}</span>{" "}
         {comments === 1 ? "comment" : "comments"}
       </Link>
     </Text>
@@ -112,6 +114,7 @@ function StoryRow({
   const domain = domainOf(story.url);
   return (
     <Section
+      className={dk.ruleBorder}
       style={{
         borderBottom: last ? "none" : `1px solid ${color.rule}`,
         padding: lead ? "20px 0 18px" : "14px 0",
@@ -122,6 +125,7 @@ function StoryRow({
           <tr>
             <td
               width={28}
+              className={dk.graphite}
               style={{
                 width: "28px",
                 paddingTop: lead ? "6px" : "3px",
@@ -138,11 +142,12 @@ function StoryRow({
             </td>
             <td style={{ verticalAlign: "top" }}>
               {lead && (
-                <Text style={{ ...eyebrow, color: color.code, margin: "0 0 6px" }}>
+                <Text className={dk.code} style={{ ...eyebrow, color: color.code, margin: "0 0 6px" }}>
                   Top story
                 </Text>
               )}
               <Text
+                className={dk.ink}
                 style={{
                   ...bodyText,
                   fontSize: lead ? "21px" : "17px",
@@ -153,12 +158,14 @@ function StoryRow({
               >
                 <Link
                   href={storyUrl(story, appUrl)}
+                  className={dk.ink}
                   style={{ color: color.ink, textDecoration: "none" }}
                 >
                   {story.title}
                 </Link>
                 {domain && (
                   <span
+                    className={dk.graphite}
                     style={{
                       fontFamily: fontSans,
                       fontSize: "12px",
@@ -174,6 +181,7 @@ function StoryRow({
               </Text>
               {story.excerpt && (
                 <Text
+                  className={dk.graphite}
                   style={{
                     ...mutedText,
                     fontSize: lead ? "15px" : "14px",
@@ -188,6 +196,7 @@ function StoryRow({
               {story.recommendationReasons &&
                 story.recommendationReasons.length > 0 && (
                   <Text
+                    className={dk.graphite}
                     style={{
                       ...mutedText,
                       fontSize: "12.5px",
@@ -222,19 +231,19 @@ export const NewsletterEmail = ({
       appUrl={appUrl}
       footer={
         <>
-          <Text style={footerText}>
+          <Text className={dk.graphite} style={footerText}>
             You&apos;re receiving this email because you subscribed to the
             Hacker News newsletter.
           </Text>
-          <Text style={{ ...footerText, margin: "6px 0 0" }}>
-            <Link href="{{unsubscribe_link}}" style={footerLink}>
+          <Text className={dk.graphite} style={{ ...footerText, margin: "6px 0 0" }}>
+            <Link href="{{unsubscribe_link}}" className={dk.graphite} style={footerLink}>
               Unsubscribe
             </Link>{" "}
             from these emails
             {appUrl && (
               <>
                 {" · "}
-                <Link href={appUrl} style={footerLink}>
+                <Link href={appUrl} className={dk.graphite} style={footerLink}>
                   Read on the web
                 </Link>
               </>
@@ -245,18 +254,18 @@ export const NewsletterEmail = ({
       }
     >
       <Section style={{ padding: "28px 0 8px" }}>
-        <Text style={{ ...eyebrow, margin: "0 0 10px" }}>
+        <Text className={dk.graphite} style={{ ...eyebrow, margin: "0 0 10px" }}>
           <Swatch />
           {date}
         </Text>
-        <Text style={heading}>{title}</Text>
-        <Text style={{ ...bodyText, margin: "20px 0 0" }}>{`Hello {{name}},`}</Text>
-        <Text style={{ ...mutedText, fontSize: "15px", lineHeight: "24px", margin: "4px 0 0" }}>
+        <Text className={dk.ink} style={heading}>{title}</Text>
+        <Text className={dk.ink} style={{ ...bodyText, margin: "20px 0 0" }}>{`Hello {{name}},`}</Text>
+        <Text className={dk.graphite} style={{ ...mutedText, fontSize: "15px", lineHeight: "24px", margin: "4px 0 0" }}>
           {intro}
         </Text>
       </Section>
 
-      <Section style={{ borderTop: `1.5px solid ${color.ink}`, marginTop: "16px" }}>
+      <Section className={dk.inkBorder} style={{ borderTop: `1.5px solid ${color.ink}`, marginTop: "16px" }}>
         {stories.map((story, index) => (
           <StoryRow
             key={story.id}
