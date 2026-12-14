@@ -9,7 +9,7 @@ import { KeywordChips } from "@/components/keyword-chips";
 import { RelatedStories } from "@/components/related-stories";
 import { JsonLd } from "@/components/json-ld";
 import { addExcerpts } from "@/lib/excerpts";
-import { fetchStory } from "@/lib/hn";
+import { fetchItemOrThrow } from "@/lib/hn";
 import { fetchCommentTree } from "@/lib/comments";
 import { getArticleBySource, getRelatedArticles } from "@/lib/data";
 import {
@@ -27,7 +27,9 @@ export const revalidate = 300;
  * `cache` dedupes within a single request.
  */
 const loadStory = cache(async (id: number) => {
-  const story = await fetchStory(id);
+  // Throws if HN can't be reached, so an outage renders an error rather than
+  // a 404. Null means the item doesn't exist; no title means dead or deleted.
+  const story = await fetchItemOrThrow(id);
   if (!story?.id || !story.title) return null;
 
   const [enriched] = await addExcerpts([story]);

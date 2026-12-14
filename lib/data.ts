@@ -196,6 +196,10 @@ export async function getFeed({
   };
 }
 
+/**
+ * Returns null only when no article has this slug. A database error is
+ * rethrown so the story page renders an error, not a 404.
+ */
 export async function getArticleBySlug(slug: string) {
   try {
     return await prisma.article.findUnique({
@@ -204,7 +208,7 @@ export async function getArticleBySlug(slug: string) {
     });
   } catch (error) {
     console.error("Failed to load article by slug:", error);
-    return null;
+    throw error;
   }
 }
 
@@ -328,6 +332,10 @@ export interface TopicPage {
   items: FeedItem[];
 }
 
+/**
+ * Returns null when the topic doesn't exist or is too thin to show. A
+ * database error is rethrown so the topic page renders an error, not a 404.
+ */
 export async function getTopicBySlug(slug: string): Promise<TopicPage | null> {
   try {
     const keyword = await prisma.keyword.findUnique({ where: { slug } });
@@ -345,8 +353,9 @@ export async function getTopicBySlug(slug: string): Promise<TopicPage | null> {
 
     return { keyword, items: articles.map(mapArticle) };
   } catch (error) {
+    // Rethrow so a database error renders an error page, not a 404.
     console.error("Failed to load topic:", error);
-    return null;
+    throw error;
   }
 }
 
