@@ -100,17 +100,32 @@ export async function fetchStoryIds(
   }
 }
 
+/**
+ * Fetches one HN item. Returns null only when HN says the item doesn't exist;
+ * throws when the request itself fails (network error, non-2xx, bad JSON).
+ *
+ * Pages must use this rather than `fetchStory`: a failed request has to
+ * surface as a server error, which search engines retry, and not as a 404,
+ * which tells them the page is gone.
+ */
+export async function fetchItemOrThrow(
+  id: number,
+): Promise<HackerNewsStory | null> {
+  const response = await fetch(`${HN_BASE_URL}/item/${id}.json`, {
+    next: { revalidate: 300 },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch HN item ${id}: HTTP ${response.status}`);
+  }
+
+  return (await response.json()) as HackerNewsStory | null;
+}
+
+/** Like `fetchItemOrThrow`, but returns null on any failure. */
 export async function fetchStory(id: number) {
   try {
-    const response = await fetch(`${HN_BASE_URL}/item/${id}.json`, {
-      next: { revalidate: 300 },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch story ${id}`);
-    }
-
-    return (await response.json()) as HackerNewsStory | null;
+    return await fetchItemOrThrow(id);
   } catch (error) {
     console.error("Error fetching story:", error);
     return null;
