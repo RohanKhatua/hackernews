@@ -164,6 +164,25 @@ function groupKey(token: string): string {
   return token;
 }
 
+/**
+ * True for a token that can carry topic meaning on its own: long enough (or a
+ * known short tech term) and neither a function word nor a generic word.
+ * Shared with recommendations so both use one stopword list.
+ */
+export function isTopicToken(token: string): boolean {
+  return isGramToken(token) && !SOFT_STOPWORDS.has(token);
+}
+
+/** True for a token allowed inside a phrase: rejects only function words. */
+export function isPhraseToken(token: string): boolean {
+  return isGramToken(token);
+}
+
+/** Merge key for simple plural variants ("databases" and "database"). */
+export function termKey(token: string): string {
+  return groupKey(token);
+}
+
 function collectPhrases(
   value: string,
   weight: number,
