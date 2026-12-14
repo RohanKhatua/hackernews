@@ -6,32 +6,14 @@ import {
   getStoryDomain,
   type HackerNewsStory,
 } from "@/lib/hn";
-
-const STOP_WORDS = new Set([
-  "about",
-  "after",
-  "again",
-  "from",
-  "have",
-  "into",
-  "more",
-  "over",
-  "that",
-  "the",
-  "this",
-  "with",
-  "your",
-  "show",
-  "ask",
-  "hn",
-  "how",
-  "why",
-  "what",
-  "when",
-  "where",
-  "new",
-  "using",
-]);
+import {
+  addTitleToProfile,
+  buildIdf,
+  termMatchScore,
+  titleTerms,
+  topTermReasons,
+  type TitleTerm,
+} from "@/lib/recommendation-scoring";
 
 type WeightedProfile = {
   terms: Map<string, number>;
@@ -93,15 +75,6 @@ async function fetchCandidateStories(): Promise<HackerNewsStory[]> {
   return rows
     .map(articleToStory)
     .filter((story): story is HackerNewsStory => story !== null);
-}
-
-function tokenize(title: string) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9+#.\s-]/g, " ")
-    .split(/\s+/)
-    .map((token) => token.trim())
-    .filter((token) => token.length > 2 && !STOP_WORDS.has(token));
 }
 
 function bump(
@@ -233,9 +206,7 @@ async function buildProfile({
       profile.dismissedStoryIds.add(interaction.storyId);
     }
 
-    for (const term of tokenize(interaction.storyTitle)) {
-      bump(profile.terms, term, amount);
-    }
+    addTitleToProfile(profile.terms, interaction.storyTitle, amount);
 
     bump(profile.domains, interaction.domain, amount * 1.4);
     bump(profile.authors, interaction.storyBy, amount);
@@ -244,14 +215,6 @@ async function buildProfile({
   profile.distinctStoryCount = profile.seenStoryIds.size;
 
   return profile;
-}
-
-function topMatches(map: Map<string, number>, values: string[]) {
-  return values
-    .map((value) => ({ value, score: map.get(value) ?? 0 }))
-    .filter((match) => match.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 2);
 }
 
 /** Raw HN momentum: the popularity part of the score. */
@@ -264,13 +227,15 @@ function momentumScore(story: HackerNewsStory) {
   return hnScore + commentScore + freshness;
 }
 
-function scoreStory(story: HackerNewsStory, profile: WeightedProfile, coldStart: boolean) {
+function scoreStory(
+  story: HackerNewsStory,
+  storyTerms: TitleTerm[],
+  profile: WeightedProfile,
+  idf: (key: string) => number,
+  coldStart: boolean,
+) {
   const domain = getStoryDomain(story.url);
-  const terms = tokenize(story.title);
-  const termScore = terms.reduce(
-    (total, term) => total + (profile.terms.get(term) ?? 0),
-    0,
-  );
+  const termScore = termMatchScore(profile.terms, storyTerms, idf);
   const domainScore = domain ? (profile.domains.get(domain) ?? 0) : 0;
   const authorScore = story.by ? (profile.authors.get(story.by) ?? 0) : 0;
   const seenPenalty = profile.seenStoryIds.has(story.id) ? 8 : 0;
@@ -288,12 +253,12 @@ function scoreStory(story: HackerNewsStory, profile: WeightedProfile, coldStart:
 
 function recommendationReasons(
   story: HackerNewsStory,
+  storyTerms: TitleTerm[],
   profile: WeightedProfile,
+  idf: (key: string) => number,
 ) {
   const domain = getStoryDomain(story.url);
-  const termMatches = topMatches(profile.terms, tokenize(story.title)).map(
-    (match) => match.value,
-  );
+  const termMatches = topTermReasons(profile.terms, storyTerms, idf);
   const reasons = [];
 
   if (domain && (profile.domains.get(domain) ?? 0) > 0) {
@@ -328,12 +293,18 @@ export async function getRecommendedStories({
   const coldStart = profile.distinctStoryCount < COLD_START_MIN_STORIES;
   const stories = await fetchCandidateStories();
 
-  const ranked = stories
+  // Tokenize each candidate title once; the same terms feed the rarity
+  // weights, the score and the "matches ..." reason.
+  const candidates = stories
     .filter((story) => !profile.dismissedStoryIds.has(story.id))
-    .map((story) => ({
+    .map((story) => ({ story, terms: titleTerms(story.title) }));
+  const idf = buildIdf(candidates.map((candidate) => candidate.terms));
+
+  const ranked = candidates
+    .map(({ story, terms }) => ({
       ...story,
-      recommendationScore: scoreStory(story, profile, coldStart),
-      recommendationReasons: recommendationReasons(story, profile),
+      recommendationScore: scoreStory(story, terms, profile, idf, coldStart),
+      recommendationReasons: recommendationReasons(story, terms, profile, idf),
     }))
     .sort((a, b) => b.recommendationScore - a.recommendationScore)
     .slice(0, limit);
