@@ -109,6 +109,29 @@ export function titleTerms(title: string): TitleTerm[] {
 }
 
 /**
+ * Most titles are tokenized again and again: every request scores the same
+ * candidate pool and rebuilds the reader's profile from up to 250 titles they
+ * opened. `cachedTitleTerms` keeps each title's terms for the life of the
+ * Worker isolate, up to this many titles, then starts over.
+ */
+const TITLE_TERMS_CACHE_LIMIT = 2_000;
+const titleTermsCache = new Map<string, TitleTerm[]>();
+
+/**
+ * `titleTerms`, remembered per title. The returned array is shared between
+ * callers, so treat it as read-only.
+ */
+export function cachedTitleTerms(title: string): TitleTerm[] {
+  const hit = titleTermsCache.get(title);
+  if (hit) return hit;
+
+  if (titleTermsCache.size >= TITLE_TERMS_CACHE_LIMIT) titleTermsCache.clear();
+  const terms = titleTerms(title);
+  titleTermsCache.set(title, terms);
+  return terms;
+}
+
+/**
  * Inverse document frequency for each term across a set of titles, scaled to
  * 0..1: a term found in one title scores near 1, a term in every title near 0.
  * Terms not seen in the set get 1.
@@ -139,7 +162,7 @@ export function addTitleToProfile(
   title: string,
   amount: number,
 ): void {
-  for (const term of titleTerms(title)) {
+  for (const term of cachedTitleTerms(title)) {
     profileTerms.set(term.key, (profileTerms.get(term.key) ?? 0) + amount);
   }
 }
@@ -168,10 +191,16 @@ export function termMatchScore(
   storyTerms: TitleTerm[],
   idf: (key: string) => number,
 ): number {
-  return termMatches(profileTerms, storyTerms, idf).reduce(
-    (total, match) => total + match.score,
-    0,
-  );
+  // Runs for every candidate on every request, so it sums in place rather
+  // than building the match list that `topTermReasons` needs.
+  let total = 0;
+  for (const term of storyTerms) {
+    const interest = profileTerms.get(term.key);
+    if (!interest) continue;
+    total +=
+      interest * idf(term.key) * (term.phrase ? PHRASE_MATCH_BOOST : 1);
+  }
+  return total;
 }
 
 /**
