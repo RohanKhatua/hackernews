@@ -9,11 +9,12 @@ import {
 import {
   addTitleToProfile,
   buildIdf,
+  cachedTitleTerms,
   termMatchScore,
-  titleTerms,
   topTermReasons,
   type TitleTerm,
 } from "@/lib/recommendation-scoring";
+import { createTtlMemo } from "@/lib/ttl-memo";
 
 type WeightedProfile = {
   terms: Map<string, number>;
@@ -76,6 +77,39 @@ async function fetchCandidateStories(): Promise<HackerNewsStory[]> {
     .map(articleToStory)
     .filter((story): story is HackerNewsStory => story !== null);
 }
+
+type CandidatePool = {
+  candidates: { story: HackerNewsStory; terms: TitleTerm[] }[];
+  idf: (key: string) => number;
+};
+
+/**
+ * How long one Worker isolate reuses the candidate pool. The Article table only
+ * changes when ingest runs (every 30 minutes), so a few minutes of reuse loses
+ * nothing.
+ *
+ * Without it every "For you" request read 500 articles from the database and
+ * tokenized all 500 titles before scoring, which pushed a single request past
+ * the free plan's 10 ms CPU limit.
+ */
+const CANDIDATE_POOL_TTL_MS = 5 * 60_000;
+
+/**
+ * Candidate stories with their title terms and rarity weights, built once per
+ * isolate every few minutes and shared by every reader. Rarity is measured
+ * across the whole pool, including stories a given reader dismissed.
+ */
+const candidatePool = createTtlMemo<CandidatePool>(
+  CANDIDATE_POOL_TTL_MS,
+  async () => {
+    const stories = await fetchCandidateStories();
+    const candidates = stories.map((story) => ({
+      story,
+      terms: cachedTitleTerms(story.title),
+    }));
+    return { candidates, idf: buildIdf(candidates.map(({ terms }) => terms)) };
+  },
+);
 
 function bump(
   map: Map<string, number>,
@@ -291,23 +325,24 @@ export async function getRecommendedStories({
 }): Promise<{ stories: RecommendedStory[]; coldStart: boolean }> {
   const profile = await buildProfile({ readerId, subscriberId });
   const coldStart = profile.distinctStoryCount < COLD_START_MIN_STORIES;
-  const stories = await fetchCandidateStories();
+  const { candidates, idf } = await candidatePool.get();
 
-  // Tokenize each candidate title once; the same terms feed the rarity
-  // weights, the score and the "matches ..." reason.
-  const candidates = stories
-    .filter((story) => !profile.dismissedStoryIds.has(story.id))
-    .map((story) => ({ story, terms: titleTerms(story.title) }));
-  const idf = buildIdf(candidates.map((candidate) => candidate.terms));
-
+  // Score every candidate, but work out the "matches ..." reasons only for the
+  // stories that are returned: reasons are the costliest part and don't affect
+  // the order.
   const ranked = candidates
-    .map(({ story, terms }) => ({
-      ...story,
-      recommendationScore: scoreStory(story, terms, profile, idf, coldStart),
-      recommendationReasons: recommendationReasons(story, terms, profile, idf),
+    .filter(({ story }) => !profile.dismissedStoryIds.has(story.id))
+    .map((candidate) => ({
+      candidate,
+      score: scoreStory(candidate.story, candidate.terms, profile, idf, coldStart),
     }))
-    .sort((a, b) => b.recommendationScore - a.recommendationScore)
-    .slice(0, limit);
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ candidate: { story, terms }, score }) => ({
+      ...story,
+      recommendationScore: score,
+      recommendationReasons: recommendationReasons(story, terms, profile, idf),
+    }));
 
   return { stories: ranked, coldStart };
 }
@@ -316,8 +351,8 @@ export async function getRecommendedStoriesForEmail(email: string, limit = 5) {
   const subscriber = await prisma.subscriber.findUnique({ where: { email } });
 
   if (!subscriber) {
-    const stories = (await fetchCandidateStories()).slice(0, limit);
-    return stories.map((story) => ({
+    const { candidates } = await candidatePool.get();
+    return candidates.slice(0, limit).map(({ story }) => ({
       ...story,
       recommendationScore: story.score ?? 0,
       recommendationReasons: ["top HN story"],

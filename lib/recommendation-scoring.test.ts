@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   addTitleToProfile,
   buildIdf,
+  cachedTitleTerms,
   termMatchScore,
   titleTerms,
   topTermReasons,
@@ -185,5 +186,18 @@ describe("buildIdf", () => {
   test("unseen terms and empty sets weigh fully", () => {
     expect(buildIdf([])("anything")).toBe(1);
     expect(buildIdf([titleTerms("Rust")])("zig")).toBe(1);
+  });
+});
+
+describe("cachedTitleTerms", () => {
+  test("returns the same terms as titleTerms", () => {
+    for (const title of EMAIL_TITLES) {
+      expect(cachedTitleTerms(title)).toEqual(titleTerms(title));
+    }
+  });
+
+  test("tokenizes a title once", () => {
+    const title = "Zig 0.15 ships an incremental compiler";
+    expect(cachedTitleTerms(title)).toBe(cachedTitleTerms(title));
   });
 });
