@@ -29,6 +29,20 @@ const JOBS = {
 // (Mondays 02:30 UTC). Cloudflare numbers weekdays 1=Sunday..7=Saturday, so
 // the day is spelled out to avoid the "1 means Monday" trap.
 
+// The free plan allows 5 cron triggers per account, so the daily send's retry
+// rides on the ingest tick instead of taking a trigger of its own. At 03:00
+// UTC the ingest tick also calls send-newsletter again. The app keys each
+// day's send by date and skips anyone already sent, so this only reaches
+// subscribers the 01:30 run missed and sends nothing on a normal day.
+const NEWSLETTER_RETRY_UTC_HOUR = 3;
+
+function isNewsletterRetryTick(scheduledTime) {
+  const at = new Date(scheduledTime);
+  return (
+    at.getUTCHours() === NEWSLETTER_RETRY_UTC_HOUR && at.getUTCMinutes() < 30
+  );
+}
+
 function appUrl(env) {
   const base = env.APP_URL && env.APP_URL.replace(/\/$/, "");
   if (!base) {
@@ -118,6 +132,13 @@ export default {
         (error) => console.error("cron job failed:", error),
       ),
     );
+    if (path === INGEST_PATH && isNewsletterRetryTick(controller.scheduledTime)) {
+      ctx.waitUntil(
+        trigger(env, JOBS["30 1 * * *"]).catch((error) =>
+          console.error("newsletter retry failed:", error),
+        ),
+      );
+    }
   },
 
   // Manual trigger for local testing / backfills:

@@ -20,6 +20,11 @@ import {
   type EmailKind,
 } from "@/lib/email/logging";
 import type { HackerNewsStory } from "@/lib/hn";
+import {
+  TRACKING_TOKEN_PLACEHOLDER,
+  buildStoryLinks,
+  fillTrackingToken,
+} from "@/lib/email/story-links";
 import type { Subscriber } from "@/app/generated/prisma/client";
 
 type Recipient = Pick<Subscriber, "id" | "email" | "name">;
@@ -112,34 +117,6 @@ async function mapWithConcurrency<T, R>(
   const workers = Array.from({ length: Math.min(limit, items.length) }, worker);
   await Promise.all(workers);
   return results;
-}
-
-/**
- * Builds the story links for one email. When `trackingToken` is present
- * (subscriber emails), article and comment links are wrapped through
- * /api/track so clicks feed recommendations; test emails to non-subscribers
- * get plain links.
- */
-function buildStoryLinks(
-  story: NewsletterStory,
-  appUrl: string,
-  trackingToken: string | null,
-) {
-  const itemUrl = `${appUrl}/item/${story.id}`;
-  const track = (target?: string) => {
-    if (!trackingToken) return target ?? itemUrl;
-    const to = target
-      ? `&to=${encodeURIComponent(Buffer.from(target).toString("base64url"))}`
-      : "";
-    return `${appUrl}/api/track?token=${encodeURIComponent(
-      trackingToken,
-    )}&storyId=${story.id}${to}`;
-  };
-
-  return {
-    href: story.url ? track(story.url) : track(),
-    commentsHref: track(itemUrl),
-  };
 }
 
 async function renderTop5Html(
@@ -380,13 +357,22 @@ export async function sendTop5Email(recipient?: string) {
       return { success: false as const, message: "No subscribers found" };
     }
 
+    // Everyone gets the same email apart from the tracking token, so render
+    // it once (and only if someone is still unsent) and fill tokens as text.
+    // Rendering per subscriber ran the send past the free plan's CPU limit.
+    let template: Promise<string> | undefined;
     const result = await broadcast({
       kind: "top5",
       subject,
       recipients: subscribers,
       batchKey: `top5:${dateKey()}`,
-      buildHtml: async (subscriber) =>
-        renderTop5Html(enriched, createTrackingToken(subscriber.id)),
+      buildHtml: async (subscriber) => {
+        template ??= renderTop5Html(enriched, TRACKING_TOKEN_PLACEHOLDER);
+        return fillTrackingToken(
+          await template,
+          createTrackingToken(subscriber.id),
+        );
+      },
     });
 
     return {
