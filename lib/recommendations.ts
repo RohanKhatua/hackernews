@@ -45,7 +45,7 @@ const COLD_START_MIN_STORIES = 5;
  * Recommendation candidates come from the ingested Article table instead of a
  * live HN scan. On the Workers free plan a live scan of 300+ items per
  * subscriber blows the 50-subrequest budget, and the database is refreshed
- * every 30 minutes anyway.
+ * every 3 hours anyway.
  */
 const RECOMMENDATION_WINDOW_DAYS = 7;
 const CANDIDATE_LIMIT = 500;
@@ -85,14 +85,14 @@ type CandidatePool = {
 
 /**
  * How long one Worker isolate reuses the candidate pool. The Article table only
- * changes when ingest runs (every 30 minutes), so a few minutes of reuse loses
- * nothing.
+ * changes when ingest runs (every 3 hours), so half an hour of reuse loses
+ * nothing and keeps "For you" visits from waking the database.
  *
  * Without it every "For you" request read 500 articles from the database and
  * tokenized all 500 titles before scoring, which pushed a single request past
  * the free plan's 10 ms CPU limit.
  */
-const CANDIDATE_POOL_TTL_MS = 5 * 60_000;
+const CANDIDATE_POOL_TTL_MS = 30 * 60_000;
 
 /**
  * Candidate stories with their title terms and rarity weights, built once per

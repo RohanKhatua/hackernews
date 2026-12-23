@@ -1,9 +1,20 @@
-import type { Article, ArticleKeyword, Keyword } from "@/app/generated/prisma/client";
+import type { Keyword } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { addExcerpts } from "@/lib/excerpts";
 import { fetchStories, fetchStoryIds } from "@/lib/hn";
 import { buildArticleSlug } from "@/lib/sources/slug";
 import type { NewsCategory } from "@/lib/sources/types";
+
+/**
+ * Rethrows a database error at request time, so the page renders an error
+ * that the edge cache answers with its last good copy. During `next build`
+ * there is no database (CI has no connection string), so build-time renders
+ * still get an empty result instead of failing the build.
+ */
+function rethrowUnlessBuilding(error: unknown): void {
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
+  throw error;
+}
 
 /** A topic needs at least this many articles before it gets a landing page. */
 export const MIN_TOPIC_ARTICLES = 3;
@@ -40,12 +51,79 @@ export interface FeedPage {
   live: boolean;
 }
 
-type ArticleWithKeywords = Article & {
-  keywords: (ArticleKeyword & { keyword: Keyword })[];
-};
+/**
+ * Columns the list and detail views read. Selecting them explicitly (rather
+ * than whole rows) keeps each query small: the Free Neon plan allows 5 GB of
+ * data out per month, and `text` (full RSS bodies) was most of every feed and
+ * topic query while list views never show it.
+ */
+const KEYWORD_LINK_SELECT = {
+  select: {
+    keywordId: true,
+    weight: true,
+    keyword: { select: { term: true, slug: true } },
+  },
+  orderBy: { weight: "desc" },
+} as const;
+
+const ARTICLE_LIST_FIELDS = {
+  id: true,
+  sourceId: true,
+  externalId: true,
+  slug: true,
+  title: true,
+  url: true,
+  excerpt: true,
+  author: true,
+  sourceLabel: true,
+  score: true,
+  commentCount: true,
+  publishedAt: true,
+} as const;
+
+/** Feed, topic and related-story rows: no body text, top 3 topics only. */
+const ARTICLE_LIST_SELECT = {
+  ...ARTICLE_LIST_FIELDS,
+  keywords: { ...KEYWORD_LINK_SELECT, take: 3 },
+} as const;
+
+/** A single story's page: body text and its top topics. */
+const ARTICLE_DETAIL_SELECT = {
+  ...ARTICLE_LIST_FIELDS,
+  text: true,
+  domain: true,
+  keywords: { ...KEYWORD_LINK_SELECT, take: 8 },
+} as const;
+
+/** An HN item page only adds topic chips to the live HN data. */
+const ARTICLE_TOPICS_SELECT = {
+  id: true,
+  keywords: { ...KEYWORD_LINK_SELECT, take: 8 },
+} as const;
+
+interface KeywordLinkRow {
+  keywordId: string;
+  weight: number;
+  keyword: { term: string; slug: string };
+}
+
+interface ArticleListRow {
+  sourceId: string;
+  externalId: string;
+  slug: string;
+  sourceLabel: string | null;
+  title: string;
+  url: string | null;
+  excerpt: string | null;
+  author: string | null;
+  score: number | null;
+  commentCount: number | null;
+  publishedAt: Date;
+  keywords: KeywordLinkRow[];
+}
 
 function topicLinks(
-  links: (ArticleKeyword & { keyword: Keyword })[] | undefined,
+  links: KeywordLinkRow[] | undefined,
   limit = 3,
 ): TopicLink[] {
   return (links ?? [])
@@ -55,7 +133,7 @@ function topicLinks(
     .map((link) => ({ term: link.keyword.term, slug: link.keyword.slug }));
 }
 
-export function mapArticle(article: ArticleWithKeywords): FeedItem {
+export function mapArticle(article: ArticleListRow): FeedItem {
   const isHn = article.sourceId === "hackernews";
   return {
     id: isHn ? Number(article.externalId) || 0 : 0,
@@ -72,10 +150,6 @@ export function mapArticle(article: ArticleWithKeywords): FeedItem {
     keywords: topicLinks(article.keywords),
   };
 }
-
-const ARTICLE_INCLUDE = {
-  keywords: { include: { keyword: true }, orderBy: { weight: "desc" } },
-} as const;
 
 function dedupeByUrl(items: FeedItem[]): FeedItem[] {
   const seen = new Set<string>();
@@ -161,7 +235,7 @@ export async function getFeed({
         ...(sourceId ? { sourceId } : {}),
         ...(rankedSince ? { publishedAt: { gte: rankedSince } } : {}),
       },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_LIST_SELECT,
       orderBy: orderForCategory(category),
       skip: (safePage - 1) * pageSize,
       take: pageSize + 1,
@@ -204,7 +278,7 @@ export async function getArticleBySlug(slug: string) {
   try {
     return await prisma.article.findUnique({
       where: { slug },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_DETAIL_SELECT,
     });
   } catch (error) {
     console.error("Failed to load article by slug:", error);
@@ -216,7 +290,7 @@ export async function getArticleBySource(sourceId: string, externalId: string) {
   try {
     return await prisma.article.findUnique({
       where: { sourceId_externalId: { sourceId, externalId } },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_TOPICS_SELECT,
     });
   } catch (error) {
     console.error("Failed to load article by source:", error);
@@ -284,12 +358,12 @@ async function articlesByIds(ids: string[]): Promise<FeedItem[]> {
   if (ids.length === 0) return [];
   const articles = await prisma.article.findMany({
     where: { id: { in: ids } },
-    include: ARTICLE_INCLUDE,
+    select: ARTICLE_LIST_SELECT,
   });
   const byId = new Map(articles.map((article) => [article.id, article]));
   return ids
     .map((id) => byId.get(id))
-    .filter((article): article is ArticleWithKeywords => Boolean(article))
+    .filter((article): article is NonNullable<typeof article> => Boolean(article))
     .map(mapArticle);
 }
 
@@ -343,7 +417,7 @@ export async function getTopicBySlug(slug: string): Promise<TopicPage | null> {
 
     const articles = await prisma.article.findMany({
       where: { keywords: { some: { keywordId: keyword.id } } },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_LIST_SELECT,
       orderBy: [
         { score: { sort: "desc", nulls: "last" } },
         { publishedAt: "desc" },
@@ -379,7 +453,10 @@ export async function getTopTopics(
       articleCount: keyword.articleCount,
     }));
   } catch (error) {
+    // Rethrow so /topics and the sitemap render an error (which the edge
+    // cache answers with its last good copy) instead of an empty list.
     console.error("Failed to load topics:", error);
+    rethrowUnlessBuilding(error);
     return [];
   }
 }
@@ -440,7 +517,10 @@ export async function getRecentArticleSlugs(
       take: limit,
     });
   } catch (error) {
+    // Rethrow so the sitemap never shrinks to the static pages when the
+    // database is unreachable; the edge cache serves its last good copy.
     console.error("Failed to load article slugs for sitemap:", error);
+    rethrowUnlessBuilding(error);
     return [];
   }
 }

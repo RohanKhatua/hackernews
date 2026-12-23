@@ -10,7 +10,7 @@ import {
 
 /**
  * How far back the email digs for the daily digest. The database is refreshed
- * every 30 minutes by the ingest cron, so this is both fresher and much
+ * every 3 hours by the ingest cron, so this is both fresher and much
  * cheaper than scanning HN live.
  */
 const TOP_STORIES_WINDOW_HOURS = 72;
