@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchStory } from "@/lib/hn";
 import { recordStoryInteraction } from "@/lib/recommendations";
+import { isCrawler } from "@/lib/bots";
 import { getReaderId } from "@/lib/reader-cookie";
 
 const allowedTypes = new Set(["read", "like", "dismiss"]);
 
 export async function POST(request: NextRequest) {
+  // Crawlers aren't readers: skip the write so they don't wake the database.
+  if (isCrawler(request.headers.get("user-agent"))) {
+    return new NextResponse(null, { status: 204 });
+  }
+
   try {
     const body = await request.json().catch(() => null);
     const storyId = Number(body?.storyId);

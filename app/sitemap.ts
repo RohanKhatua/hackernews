@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 import { getRecentArticleSlugs, getTopTopics } from "@/lib/data";
 import { getSiteUrl, storyPath } from "@/lib/seo";
 
-export const revalidate = 3600;
+// The sitemap lists up to 5,000 stories, one of the largest database reads.
+// Crawlers don't need it fresher than every few hours.
+export const revalidate = 21600;
 
 const STATIC_ROUTES: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },

@@ -20,8 +20,21 @@
 
 const INGEST_PATH = "/api/cron/ingest";
 
-const JOBS = {
-  "*/30 * * * *": INGEST_PATH,
+/**
+ * Ingest runs every 3 hours, at minute 30 of 01:30, 04:30, ... 22:30 UTC.
+ *
+ * Every run wakes the Neon database, and the Free plan keeps it awake for
+ * 5 minutes after the last query. At every 30 minutes the ingest alone kept it
+ * awake about a quarter of the day, and with page traffic on top the project
+ * used up its monthly Free allowance by Dec 16. Eight runs a day cost roughly
+ * an hour of database time. The 01:30 run also lines up with the daily Top 5
+ * send below, so that send wakes the database inside the same window instead
+ * of a separate one.
+ */
+const INGEST_CRON = "30 1-22/3 * * *";
+
+export const JOBS = {
+  [INGEST_CRON]: INGEST_PATH,
   "30 1 * * *": "/api/send-newsletter",
   "30 2 * * MON": "/api/send-recommended",
 };
@@ -30,17 +43,15 @@ const JOBS = {
 // the day is spelled out to avoid the "1 means Monday" trap.
 
 // The free plan allows 5 cron triggers per account, so the daily send's retry
-// rides on the ingest tick instead of taking a trigger of its own. At 03:00
-// UTC the ingest tick also calls send-newsletter again. The app keys each
-// day's send by date and skips anyone already sent, so this only reaches
-// subscribers the 01:30 run missed and sends nothing on a normal day.
-const NEWSLETTER_RETRY_UTC_HOUR = 3;
+// rides on the ingest tick instead of taking a trigger of its own. At 04:30
+// UTC the ingest tick also calls send-newsletter again, inside a window when
+// the ingest has the database awake anyway. The app keys each day's send by
+// date and skips anyone already sent, so this only reaches subscribers the
+// 01:30 run missed and sends nothing on a normal day.
+const NEWSLETTER_RETRY_UTC_HOUR = 4;
 
-function isNewsletterRetryTick(scheduledTime) {
-  const at = new Date(scheduledTime);
-  return (
-    at.getUTCHours() === NEWSLETTER_RETRY_UTC_HOUR && at.getUTCMinutes() < 30
-  );
+export function isNewsletterRetryTick(scheduledTime) {
+  return new Date(scheduledTime).getUTCHours() === NEWSLETTER_RETRY_UTC_HOUR;
 }
 
 function appUrl(env) {
@@ -126,7 +137,7 @@ async function trigger(env, path) {
 
 export default {
   async scheduled(controller, env, ctx) {
-    const path = JOBS[controller.cron] ?? JOBS["*/30 * * * *"];
+    const path = JOBS[controller.cron] ?? INGEST_PATH;
     ctx.waitUntil(
       (path === INGEST_PATH ? runIngestion(env) : trigger(env, path)).catch(
         (error) => console.error("cron job failed:", error),
@@ -148,7 +159,7 @@ export default {
       return new Response("Unauthorized", { status: 401 });
     }
     const url = new URL(request.url);
-    const path = JOBS[url.searchParams.get("cron") ?? ""] ?? JOBS["*/30 * * * *"];
+    const path = JOBS[url.searchParams.get("cron") ?? ""] ?? INGEST_PATH;
     const result =
       path === INGEST_PATH ? await runIngestion(env) : await trigger(env, path);
     return Response.json(result);

@@ -5,7 +5,8 @@ import { JsonLd } from "@/components/json-ld";
 import { MIN_TOPIC_ARTICLES, getTopTopics } from "@/lib/data";
 import { SITE_DESCRIPTION, SITE_NAME, itemListJsonLd } from "@/lib/seo";
 
-export const revalidate = 3600;
+// Topics only change when ingest runs (every 3 hours).
+export const revalidate = 10800;
 
 export const metadata: Metadata = {
   title: "Topics",

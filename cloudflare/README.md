@@ -27,7 +27,7 @@ bun run worker:deploy      # bunx wrangler deploy --config cloudflare/wrangler.t
 ```bash
 bun run worker:dev
 # in another shell:
-curl -H "x-trigger-key: $CRON_SECRET" "http://localhost:8787/?cron=*/30 * * * *"
+curl -H "x-trigger-key: $CRON_SECRET" "http://localhost:8787/?cron=30 1-22/3 * * *"
 ```
 
 You can also exercise the app endpoint directly without the worker:
@@ -41,7 +41,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
 
 Jobs are keyed by cron expression in `worker.js` (`JOBS`) and must also appear
 in `wrangler.toml`'s `crons` array. The default schedule runs ingestion every
-30 minutes, the newsletter daily at 01:30 UTC, and the recommended digest
+3 hours (01:30, 04:30, ... 22:30 UTC), the newsletter daily at 01:30 UTC, and the recommended digest
 weekly (Mondays 02:30 UTC). Keep both files in sync when adding or moving a job.
 Cloudflare numbers weekdays `1 = Sunday` through `7 = Saturday`, so use `MON`
 (or `2`) for Monday.

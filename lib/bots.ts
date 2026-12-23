@@ -53,3 +53,14 @@ const BLOCKED_PATTERN = new RegExp(
 export function isBlockedBot(userAgent: string | null | undefined): boolean {
   return !!userAgent && BLOCKED_PATTERN.test(userAgent);
 }
+
+/**
+ * Any automated client, including the search engines we let in. Search
+ * crawlers run the page's JavaScript, so without this check their visits
+ * would record "read" interactions and wake the database for nothing.
+ */
+const CRAWLER_PATTERN = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
+
+export function isCrawler(userAgent: string | null | undefined): boolean {
+  return !!userAgent && (CRAWLER_PATTERN.test(userAgent) || isBlockedBot(userAgent));
+}
